@@ -35,6 +35,9 @@ export interface InventoryCard {
   /** True for 1-of-1 singles. Stocked SKUs carry quantity > 1. */
   isUnique: boolean;
 
+  /** What the shop paid, from Shopify inventoryItem.unitCost. Null if unset. */
+  unitCostUsd?: number | null;
+
   /** Raw Shopify product tags, used by blacklist rules. */
   tags?: string[];
 

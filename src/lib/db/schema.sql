@@ -252,3 +252,16 @@ ALTER TABLE chase_cards ADD COLUMN IF NOT EXISTS min_revenue_goal_usd NUMERIC(12
 -- rarity alone cluster the chase card at a few dollars, which is fine for
 -- churning bulk but makes a poor headline.
 ALTER TABLE chase_cards ADD COLUMN IF NOT EXISTS auto_value_bias NUMERIC(5,2) NOT NULL DEFAULT 1.5;
+
+-- Rate limiting. The pool is shared and drops the moment a good card goes out,
+-- so the first click after a rush has the best odds. Without a limit that
+-- rewards a script over a person.
+CREATE TABLE IF NOT EXISTS spin_rate (
+  user_id   TEXT NOT NULL,
+  at        TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+CREATE INDEX IF NOT EXISTS spin_rate_user_at ON spin_rate (user_id, at DESC);
+
+-- Which number the thresholds are measured against. Buying bulk at a third of
+-- market means 10x on market is really 30x on cost, so the choice matters.
+ALTER TABLE matrix_config ADD COLUMN IF NOT EXISTS value_basis TEXT NOT NULL DEFAULT 'market';

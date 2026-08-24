@@ -75,7 +75,7 @@ export class LiveShopifyProvider implements InventoryProvider {
           id sku title inventoryQuantity
           price
           product { id title tags productType status }
-          inventoryItem { id }
+          inventoryItem { id unitCost { amount } }
           image { url }
           selectedOptions { name value }
         }
@@ -122,6 +122,10 @@ export class LiveShopifyProvider implements InventoryProvider {
       // A variant stocked at exactly 1 and tagged 1of1 is treated as unique.
       isUnique: tags.includes("1of1") || qty === 1,
       tags,
+      unitCostUsd:
+        v.inventoryItem?.unitCost?.amount == null
+          ? null
+          : Number(v.inventoryItem.unitCost.amount),
       hp: tagValue(tags, "hp"),
       types: (tagValue(tags, "type") ?? "").split("/").filter(Boolean),
       artist: tagValue(tags, "artist"),
@@ -136,7 +140,7 @@ export class LiveShopifyProvider implements InventoryProvider {
          productVariant(id: $id) {
            id sku title inventoryQuantity price
            product { id title tags productType status }
-           inventoryItem { id }
+           inventoryItem { id unitCost { amount } }
            image { url }
          }
        }`,

@@ -34,6 +34,12 @@ export interface MatrixConfig {
    * self correcting because a release debits the same pool the ceiling reads.
    */
   ladderHandoffUsd: number;
+  /**
+   * Whether coverage, the ladder and the bulk band are measured against market
+   * value or against what the shop paid. Cost basis is the truthful one for
+   * margin, but falls back to market for any card with no cost recorded.
+   */
+  valueBasis: "market" | "cost";
   premiumAttemptRate: number;
   coverageMultiplier: number;
   ceilingMode: "debit" | "reset";
@@ -68,6 +74,20 @@ export interface MatrixState {
 }
 
 const num = (v: unknown) => (v == null ? 0 : Number(v));
+
+/**
+ * The figure a card is judged by. Falls back to market whenever cost is
+ * missing, so a partially costed catalogue never silently values cards at zero.
+ */
+export function valueOf(
+  card: { priceUsd: number; unitCostUsd?: number | null },
+  basis: "market" | "cost"
+): number {
+  if (basis === "cost" && card.unitCostUsd != null && card.unitCostUsd > 0) {
+    return card.unitCostUsd;
+  }
+  return card.priceUsd;
+}
 const round2 = (n: number) => Math.round(n * 100) / 100;
 
 /**
@@ -162,6 +182,7 @@ export async function getConfig(): Promise<MatrixConfig> {
     ladder: parseLadder(r.ladder),
     bulkBandUsd: Number(r.bulk_band_usd ?? 2),
     ladderHandoffUsd: Number(r.ladder_handoff_usd ?? 50),
+    valueBasis: (r.value_basis ?? "market") as "market" | "cost",
     premiumAttemptRate: Number(r.premium_attempt_rate ?? 0.04),
     coverageMultiplier: Number(r.coverage_multiplier ?? 9),
     ceilingMode: (r.ceiling_mode ?? "debit") as "debit" | "reset",
@@ -178,6 +199,7 @@ export async function setConfig(patch: Partial<MatrixConfig>): Promise<MatrixCon
     windowMinutes: "window_minutes",
     bulkBandUsd: "bulk_band_usd",
     ladderHandoffUsd: "ladder_handoff_usd",
+    valueBasis: "value_basis",
     premiumAttemptRate: "premium_attempt_rate",
     coverageMultiplier: "coverage_multiplier",
     ceilingMode: "ceiling_mode",

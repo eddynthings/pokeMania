@@ -97,8 +97,10 @@ const TOPICS: Topic[] = [
           you need to be. If you buy near retail, the same rule is thinner than it looks.
         </Eg>
         <P>
-          Nothing here adjusts for that. If your buy price is well under market, consider running
-          lower coverage than the default rather than assuming the defaults suit your buying.
+          The Release matrix page has a basis setting for this. Left on <B>market</B>, thresholds
+          use the card&apos;s market value. Switched to <B>cost</B>, they use what Shopify records
+          as your unit cost, falling back to market for anything not costed. Cost basis is the
+          truthful one for margin, but only if your cost data is actually filled in.
         </P>
       </>
     ),
@@ -344,8 +346,10 @@ const TOPICS: Topic[] = [
         <P>
           Hiding numbers is not the same as preventing timing. Nothing stops a player noticing
           that Friday evening is busy, and because the pool is shared and drops the moment a good
-          card goes out, the first person to click after a rush has the best odds. There is no
-          rate limiting or bot protection yet, so a determined script would have an advantage.
+          card goes out, the first person to click after a rush has the best odds. Spins are rate
+          limited per player, at most <B>20 a minute</B> and never faster than one every 0.7
+          seconds, which removes the mechanical advantage a script would otherwise have. It does
+          not make the timing fair, it just stops it being automatable.
         </P>
         <P>
           A progress bar is available if you want the drama of watching it fill, but it is{" "}
@@ -422,11 +426,12 @@ const TOPICS: Topic[] = [
           pulls across all of them, either one card from each enabled game or a free mix.
         </P>
         <P>
-          <B>Reveal</B> has a cards per pull setting from one to ten. Be aware that this is not
-          yet connected to play: every spin currently returns exactly one card whatever the
-          setting says. It is listed here rather than hidden because the economy above is written
-          per card, and handing out ten cards for one credit would multiply payout tenfold
-          against unchanged revenue. Leave it at one until the pricing side is built.
+          <B>Reveal</B> sets how many cards come out of a single pull, from one to ten. A pull
+          costs <B>one credit per card</B>, so a five card pull costs five. That is the only
+          arrangement that holds: coverage, the ladder and the premium rate are all expressed per
+          card, so ten cards on one credit would multiply payout tenfold against unchanged
+          revenue. Each card is claimed on its own, so one losing its race does not spoil the
+          rest, and anything that cannot be filled is refunded.
         </P>
       </>
     ),
@@ -470,10 +475,15 @@ const TOPICS: Topic[] = [
           Delivery is 5 to 7 business days once a group is sent.
         </P>
         <P>
-          The player decides when to send a group, and there is currently no deadline. A card can
-          sit in a vault indefinitely while its copy stays reserved in Shopify and physically on
-          your shelf. Until a send by date exists, watch the vault totals on busy weeks and
-          expect to chase players who stop returning.
+          The player decides when to send a group, and there is no automatic deadline. A card can
+          sit in a vault while its copy stays off your shelf, so it is stock you have paid for and
+          cannot sell twice.
+        </P>
+        <P>
+          Nothing ships itself, on purpose. Postage is charged, and charging somebody for a
+          parcel they did not ask for is not a decision an app should make alone. Instead the
+          shop can see what is owed and how long it has been sitting, so you can chase a player
+          who has stopped returning rather than discovering the pile at stocktake.
         </P>
       </>
     ),

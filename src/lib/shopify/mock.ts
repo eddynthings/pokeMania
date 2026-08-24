@@ -78,6 +78,9 @@ export class MockShopifyProvider implements InventoryProvider {
         isUnique,
         // A couple of synthetic tags so blacklist rules are testable offline.
         tags: [c.tier.toLowerCase().replace(" ", "-"), isUnique ? "1of1" : "stocked"],
+        // Card shops typically buy well under market. 30 percent is a plausible
+        // stand in so the cost denominated mode is testable offline.
+        unitCostUsd: Math.round(c.market * 0.3 * 100) / 100,
         hp: c.hp ?? null,
         types: c.types ?? [],
         artist: c.artist ?? null,

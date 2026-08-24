@@ -14,7 +14,14 @@ import {
   reservedCardIds,
   type ChasePick,
 } from "../chase";
-import { drawBand, getConfig, releaseCoverage, reserveCoverage } from "../matrix/engine";
+import {
+  drawBand,
+  getConfig,
+  releaseCoverage,
+  reserveCoverage,
+  valueOf,
+} from "../matrix/engine";
+import { checkSpinRate, recordSpinAttempt } from "../ratelimit";
 
 /** How long a claimed card is held before the reaper puts it back. */
 const RESERVATION_TTL_MS = Number(process.env.RESERVATION_TTL_MS ?? 5 * 60_000);
@@ -59,17 +66,19 @@ function pickCandidate(
   machineId: string,
   exclude: Set<string>,
   /** Hard cap from the release matrix. Nothing above this may be drawn. */
-  maxValueUsd = Infinity
+  maxValueUsd = Infinity,
+  /** How a card's value is judged: market price or what the shop paid. */
+  valueFor: (c: InventoryCard) => number = (c) => c.priceUsd
 ): InventoryCard | null {
   const machine = machineById(machineId);
   let usable = pool.filter(
-    (c) => c.quantity > 0 && !exclude.has(c.id) && c.priceUsd <= maxValueUsd
+    (c) => c.quantity > 0 && !exclude.has(c.id) && valueFor(c) <= maxValueUsd
   );
   // Never leave a player empty handed: fall back to the cheapest thing in stock.
   if (!usable.length) {
     const anything = pool
       .filter((c) => c.quantity > 0 && !exclude.has(c.id))
-      .sort((a, b) => a.priceUsd - b.priceUsd);
+      .sort((a, b) => valueFor(a) - valueFor(b));
     usable = anything.slice(0, 1);
   }
   if (!usable.length) return null;
@@ -173,6 +182,7 @@ export async function attemptClaim(spinId: string): Promise<SpinRecord> {
 
   // Ask the matrix what this spin is allowed to draw before touching stock.
   const matrixCfg = await getConfig();
+  const basisValue = (c: InventoryCard) => valueOf(c, matrixCfg.valueBasis);
   const band = await drawBand({ userId: spin.userId });
   const cap = band.maxValueUsd;
 
@@ -226,11 +236,11 @@ export async function attemptClaim(spinId: string): Promise<SpinRecord> {
     const candidate =
       chasePick && !exclude.has(chasePick.card.id)
         ? chasePick.card
-        : pickCandidate(pool, spin.machineId, exclude, cap);
+        : pickCandidate(pool, spin.machineId, exclude, cap, basisValue);
     if (!candidate) {
       // refresh once before giving up
       pool = holdOneCopy(applyBlacklist(await provider.listAvailable(), blacklist));
-      const retryCandidate = pickCandidate(pool, spin.machineId, exclude, cap);
+      const retryCandidate = pickCandidate(pool, spin.machineId, exclude, cap, basisValue);
       if (!retryCandidate) {
         await db.query(`UPDATE spins SET status='exhausted', attempts=$2 WHERE id=$1`, [
           spinId,
@@ -264,7 +274,7 @@ export async function attemptClaim(spinId: string): Promise<SpinRecord> {
       : await reserveCoverage({
           spinId,
           cardId: candidate.id,
-          cardValueUsd: candidate.priceUsd,
+          cardValueUsd: basisValue(candidate),
           userId: spin.userId,
           jackpot: band.jackpotAttempt,
           config: matrixCfg,
