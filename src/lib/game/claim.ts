@@ -6,7 +6,7 @@ import { machineById } from "../machines";
 import { TIER_ORDER } from "../tiers";
 import { oddsFor } from "../machines.server";
 import { applyBlacklist, blockReason, loadBlacklist } from "../blacklist";
-import { affordableChase, markClaimed, reservedCardIds } from "../chase";
+import { affordableChase, debitFund, markClaimed, reservedCardIds, type ChasePick } from "../chase";
 import { drawBand, getConfig, releaseCoverage, reserveCoverage } from "../matrix/engine";
 
 /** How long a claimed card is held before the reaper puts it back. */
@@ -181,17 +181,19 @@ export async function attemptClaim(spinId: string): Promise<SpinRecord> {
    * The featured card is the prize when the pool can fund it. Checked before
    * the ordinary roll so a premium-eligible spin reaches for the chase first.
    */
-  let chasePick: InventoryCard | null = null;
+  // Auto churn needs the blacklist applied but not the reserved filter: the
+  // reserved set is the manual chase itself, which is exactly what may drop.
+  let chasePick: ChasePick | null = null;
   {
-    const all = await provider.listAvailable();
+    const all = applyBlacklist(await provider.listAvailable(), blacklist);
     chasePick = await affordableChase(spin.machineId, all);
   }
 
   while (Date.now() - started < CLAIM_BUDGET_MS && attempts < spin.attempts + MAX_ATTEMPTS_PER_REQUEST) {
     // Chase card first when it is affordable and has not already been tried.
     const candidate =
-      chasePick && !exclude.has(chasePick.id)
-        ? chasePick
+      chasePick && !exclude.has(chasePick.card.id)
+        ? chasePick.card
         : pickCandidate(pool, spin.machineId, exclude, cap);
     if (!candidate) {
       // refresh once before giving up
@@ -223,7 +225,7 @@ export async function attemptClaim(spinId: string): Promise<SpinRecord> {
     // The chase card is paid for out of its own escrow jar, which has already
     // been checked. Running it through the rolling pool as well would gate it
     // twice and defeat the point of a separate accumulator.
-    const isChase = Boolean(chasePick && candidate.id === chasePick.id);
+    const isChase = Boolean(chasePick && candidate.id === chasePick.card.id);
 
     // Reserve the money BEFORE taking the stock. Doing it the other way round
     // lets concurrent spins each pass the same budget check and overspend.
@@ -262,9 +264,20 @@ export async function attemptClaim(spinId: string): Promise<SpinRecord> {
         "won",
         `remaining=${held} cap=${cap === Infinity ? "none" : cap} (${band.reason})`
       );
-      if (chasePick && card.id === chasePick.id) {
-        await markClaimed({ spinId, machineId: spin.machineId, userId: spin.userId });
-        await logAttempt(spinId, card.id, "chase_claimed", `$${card.priceUsd.toFixed(2)}`);
+      if (chasePick && card.id === chasePick.card.id) {
+        if (chasePick.mode === "manual") {
+          // Ends the scheduled run and spends the jar.
+          await markClaimed({ spinId, machineId: spin.machineId, userId: spin.userId });
+        } else {
+          // Auto churn: spend the jar and keep going, no run to end.
+          await debitFund(spin.machineId, chasePick.costUsd);
+        }
+        await logAttempt(
+          spinId,
+          card.id,
+          chasePick.mode === "manual" ? "chase_claimed" : "auto_chase",
+          `$${card.priceUsd.toFixed(2)} cost $${chasePick.costUsd.toFixed(2)}`
+        );
       }
       if (reservation.debited > 0) {
         await logAttempt(

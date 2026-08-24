@@ -221,3 +221,13 @@ ALTER TABLE chase_cards ADD COLUMN IF NOT EXISTS seed_usd NUMERIC(14,2) NOT NULL
 -- Above this card value the ladder stops being consulted and the ceiling is
 -- pool / coverage. The table stays only where hand tuning is wanted.
 ALTER TABLE matrix_config ADD COLUMN IF NOT EXISTS ladder_handoff_usd NUMERIC(12,2) NOT NULL DEFAULT 50;
+
+-- Auto chase: with nothing scheduled, the jar keeps filling and picks the best
+-- card it can afford straight from stock, so inventory churns on its own.
+ALTER TABLE chase_cards ADD COLUMN IF NOT EXISTS auto_enabled BOOLEAN NOT NULL DEFAULT TRUE;
+
+-- Age gate. At high volume the jar fills in minutes, so a weekly chase would be
+-- claimed in the first half hour. This holds it back until a share of the
+-- period has passed. Never shown to players: a published window would just
+-- move the load spike rather than remove it.
+ALTER TABLE chase_cards ADD COLUMN IF NOT EXISTS min_age_pct NUMERIC(5,2) NOT NULL DEFAULT 60;

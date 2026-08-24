@@ -98,9 +98,18 @@ export async function PUT(req: NextRequest) {
         { status: 400 }
       );
     }
+    const minAge = Number(body.minAgePct ?? 60);
+    if (minAge < 0 || minAge > 95) {
+      return NextResponse.json(
+        { error: "Minimum age must be between 0 and 95 percent of the period." },
+        { status: 400 }
+      );
+    }
     const chase = await setChase({
       machineId,
       enabled: Boolean(body.enabled),
+      autoEnabled: body.autoEnabled === undefined ? true : Boolean(body.autoEnabled),
+      minAgePct: minAge,
       period,
       coverageMultiple: cov,
       fundSharePct: share,

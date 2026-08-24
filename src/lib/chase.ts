@@ -23,6 +23,10 @@ export interface ChaseCard {
   showProgress: boolean;
   fundUsd: number;
   seedUsd: number;
+  /** With no manual card scheduled, pick the best affordable card from stock. */
+  autoEnabled: boolean;
+  /** Share of the period that must elapse before a manual chase can drop. */
+  minAgePct: number;
   enabled: boolean;
   cardId: string | null;
   cardName: string | null;
@@ -64,6 +68,8 @@ function rowToChase(r: any): ChaseCard {
     showProgress: Boolean(r.show_progress ?? false),
     fundUsd: Number(r.fund_usd ?? 0),
     seedUsd: Number(r.seed_usd ?? 0),
+    autoEnabled: r.auto_enabled == null ? true : Boolean(r.auto_enabled),
+    minAgePct: Number(r.min_age_pct ?? 60),
     enabled: Boolean(r.enabled),
     cardId: r.card_id ?? null,
     cardName: r.card_name ?? null,
@@ -100,6 +106,8 @@ export async function setChase(input: {
   fundSharePct?: number;
   showProgress?: boolean;
   seedUsd?: number;
+  autoEnabled?: boolean;
+  minAgePct?: number;
   card?: {
     id: string;
     name: string;
@@ -111,17 +119,21 @@ export async function setChase(input: {
   const db = await getDb();
   const period = input.period ?? "week";
   const endsAt = new Date(Date.now() + PERIOD_MS[period]).toISOString();
+  const auto = input.autoEnabled ?? true;
+  const minAge = input.minAgePct ?? 60;
 
   if (input.card === null) {
     await db.query(
-      `INSERT INTO chase_cards (machine_id, enabled, period, starts_at, ends_at, updated_at)
-       VALUES ($1,$2,$3,NOW(),$4,NOW())
+      `INSERT INTO chase_cards
+         (machine_id, enabled, period, starts_at, ends_at, auto_enabled, min_age_pct, updated_at)
+       VALUES ($1,$2,$3,NOW(),$4,$5,$6,NOW())
        ON CONFLICT (machine_id) DO UPDATE SET
          enabled = EXCLUDED.enabled, period = EXCLUDED.period,
+         auto_enabled = EXCLUDED.auto_enabled, min_age_pct = EXCLUDED.min_age_pct,
          card_id = NULL, card_name = NULL, card_image = NULL, card_value = NULL,
          card_set = NULL, claimed_at = NULL, claimed_by = NULL, claimed_spin = NULL,
          starts_at = NOW(), ends_at = EXCLUDED.ends_at, updated_at = NOW()`,
-      [input.machineId, input.enabled, period, endsAt]
+      [input.machineId, input.enabled, period, endsAt, auto, minAge]
     );
     return (await getChase(input.machineId))!;
   }
@@ -139,8 +151,9 @@ export async function setChase(input: {
     `INSERT INTO chase_cards
        (machine_id, enabled, card_id, card_name, card_image, card_value, card_set,
         period, starts_at, ends_at, claimed_at, claimed_by, claimed_spin,
-        coverage_multiple, fund_share_pct, show_progress, fund_usd, seed_usd, updated_at)
-     VALUES ($1,$2,$3,$4,$5,$6,$7,$8,NOW(),$9,NULL,NULL,NULL,$10,$11,$12,0,$13,NOW())
+        coverage_multiple, fund_share_pct, show_progress, fund_usd, seed_usd,
+        auto_enabled, min_age_pct, updated_at)
+     VALUES ($1,$2,$3,$4,$5,$6,$7,$8,NOW(),$9,NULL,NULL,NULL,$10,$11,$12,0,$13,$15,$16,NOW())
      ON CONFLICT (machine_id) DO UPDATE SET
        enabled = EXCLUDED.enabled,
        card_id = EXCLUDED.card_id, card_name = EXCLUDED.card_name,
@@ -153,6 +166,8 @@ export async function setChase(input: {
        show_progress = EXCLUDED.show_progress,
        fund_usd = CASE WHEN $14 THEN chase_cards.fund_usd ELSE 0 END,
        seed_usd = EXCLUDED.seed_usd,
+       auto_enabled = EXCLUDED.auto_enabled,
+       min_age_pct = EXCLUDED.min_age_pct,
        updated_at = NOW()`,
     [
       input.machineId,
@@ -169,6 +184,8 @@ export async function setChase(input: {
       prog,
       seed,
       Boolean(sameCard),
+      auto,
+      minAge,
     ]
   );
   return (await getChase(input.machineId))!;
@@ -179,16 +196,33 @@ export async function contributeToFund(
   machineId: string,
   spinRevenueUsd: number
 ): Promise<number> {
+  if (!(spinRevenueUsd > 0)) return 0;
   const c = await getChase(machineId);
-  if (!isLive(c) || !(spinRevenueUsd > 0)) return 0;
-  const take = Math.round(spinRevenueUsd * (c.fundSharePct / 100) * 100) / 100;
+  if (!isAccruing(c)) return 0;
+  const sharePct = c?.fundSharePct ?? 10;
+  const take = Math.round(spinRevenueUsd * (sharePct / 100) * 100) / 100;
   if (take <= 0) return 0;
   const db = await getDb();
+  // Upsert: auto churn runs before a merchant has ever opened the panel.
   await db.query(
-    `UPDATE chase_cards SET fund_usd = fund_usd + $2, updated_at = NOW() WHERE machine_id = $1`,
+    `INSERT INTO chase_cards (machine_id, enabled, fund_usd)
+     VALUES ($1, FALSE, $2)
+     ON CONFLICT (machine_id) DO UPDATE
+       SET fund_usd = chase_cards.fund_usd + EXCLUDED.fund_usd, updated_at = NOW()`,
     [machineId, take]
   );
   return take;
+}
+
+/** Spend the jar without ending a scheduled run. Used by auto churn. */
+export async function debitFund(machineId: string, amountUsd: number): Promise<void> {
+  const db = await getDb();
+  await db.query(
+    `UPDATE chase_cards
+        SET fund_usd = GREATEST(0, fund_usd + seed_usd - $2), seed_usd = 0, updated_at = NOW()
+      WHERE machine_id = $1`,
+    [machineId, amountUsd]
+  );
 }
 
 export async function markClaimed(params: {
@@ -210,12 +244,36 @@ export async function markClaimed(params: {
   );
 }
 
-/** Live and still up for grabs. */
+/** A manually scheduled card that is still up for grabs. */
 export function isLive(c: ChaseCard | null): c is ChaseCard {
   if (!c || !c.enabled || !c.cardId) return false;
   if (c.claimedAt) return false;
   if (c.endsAt && new Date(c.endsAt).getTime() < Date.now()) return false;
   return true;
+}
+
+/** Auto churn runs whenever no manual card is scheduled. */
+export function isAutoActive(c: ChaseCard | null): boolean {
+  if (!c) return true; // no row yet: auto is the default
+  if (isLive(c)) return false; // a manual card takes precedence
+  return (c as ChaseCard).autoEnabled;
+}
+
+/** The jar accrues whenever either mode is running. */
+export function isAccruing(c: ChaseCard | null): boolean {
+  return isLive(c) || isAutoActive(c);
+}
+
+/**
+ * Fraction of the scheduled period that has elapsed, 0 to 1.
+ * Used to stop a weekly chase being claimed in its first half hour once volume
+ * is high enough to fill the jar almost immediately.
+ */
+export function periodElapsed(c: ChaseCard): number {
+  const start = new Date(c.startsAt).getTime();
+  const end = c.endsAt ? new Date(c.endsAt).getTime() : start;
+  if (end <= start) return 1;
+  return Math.min(1, Math.max(0, (Date.now() - start) / (end - start)));
 }
 
 /** Target the jar must reach: full market value times the coverage multiple. */
@@ -260,15 +318,48 @@ export async function reservedCardIds(): Promise<Set<string>> {
  * a big card can be reached without bending the ladder that protects everyday
  * margin against a raid.
  */
+export interface ChasePick {
+  card: InventoryCard;
+  /** Manual runs end the scheduled period; auto simply debits and continues. */
+  mode: "manual" | "auto";
+  costUsd: number;
+}
+
+/**
+ * What the jar can pay for right now.
+ *
+ * Manual: the scheduled card, once the jar covers it AND enough of the period
+ * has passed. Auto: the most valuable card in stock the jar can afford, which
+ * churns inventory upward as the jar fills and drops back after a release.
+ *
+ * The pool passed in must already have the blacklist applied.
+ */
 export async function affordableChase(
   machineId: string,
   pool: InventoryCard[]
-): Promise<InventoryCard | null> {
+): Promise<ChasePick | null> {
   const c = await getChase(machineId);
-  if (!isLive(c)) return null;
-  const card = pool.find((p) => p.id === c.cardId && p.quantity > 0);
+  const coverage = c?.coverageMultiple ?? 2;
+  const jar = (c?.fundUsd ?? 0) + (c?.seedUsd ?? 0);
+
+  if (isLive(c)) {
+    // Age gate first: at volume the jar fills long before the period is up.
+    if (periodElapsed(c) * 100 < c.minAgePct) return null;
+    const card = pool.find((p) => p.id === c.cardId && p.quantity > 0);
+    if (!card) return null;
+    // Live market value, not the figure stored when it was scheduled.
+    const cost = card.priceUsd * coverage;
+    return jar >= cost ? { card, mode: "manual", costUsd: cost } : null;
+  }
+
+  if (!isAutoActive(c)) return null;
+
+  // Best card the jar can cover. Sorting descending means the churn always
+  // reaches for the most valuable thing it has genuinely paid for.
+  const affordable = pool
+    .filter((p) => p.quantity > 0 && p.priceUsd * coverage <= jar)
+    .sort((a, b) => b.priceUsd - a.priceUsd);
+  const card = affordable[0];
   if (!card) return null;
-  // Use live market value, not the value stored when it was scheduled.
-  const target = card.priceUsd * c.coverageMultiple;
-  return c.fundUsd + c.seedUsd >= target ? card : null;
+  return { card, mode: "auto", costUsd: card.priceUsd * coverage };
 }

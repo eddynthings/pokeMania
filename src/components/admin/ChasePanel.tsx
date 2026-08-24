@@ -25,6 +25,8 @@ interface Chase {
   seedUsd: number;
   fundTargetUsd: number;
   fundProgressPct: number;
+  autoEnabled: boolean;
+  minAgePct: number;
 }
 interface Hit {
   id: string;
@@ -63,6 +65,8 @@ export default function ChasePanel() {
   const [sharePct, setSharePct] = useState(10);
   const [showProgress, setShowProgress] = useState(false);
   const [seed, setSeed] = useState(0);
+  const [autoEnabled, setAutoEnabled] = useState(true);
+  const [minAge, setMinAge] = useState(60);
   const [state, setState] = useState<"idle" | "saving" | "saved" | "error">("idle");
   const [err, setErr] = useState<string | null>(null);
   const [loaded, setLoaded] = useState(false);
@@ -96,6 +100,8 @@ export default function ChasePanel() {
     setSharePct(cur?.fundSharePct ?? 10);
     setShowProgress(Boolean(cur?.showProgress));
     setSeed(cur?.seedUsd ?? 0);
+    setAutoEnabled(cur?.autoEnabled ?? true);
+    setMinAge(cur?.minAgePct ?? 60);
     setPicked(
       cur?.cardId
         ? {
@@ -126,6 +132,8 @@ export default function ChasePanel() {
           fundSharePct: sharePct,
           showProgress,
           seedUsd: seed,
+          autoEnabled,
+          minAgePct: minAge,
           card: picked
             ? {
                 id: picked.id,
@@ -185,6 +193,29 @@ export default function ChasePanel() {
             type="checkbox"
             checked={enabled}
             onChange={(e) => setEnabled(e.currentTarget.checked)}
+            className="peer sr-only"
+          />
+          <span className="h-6 w-11 rounded-full bg-hair-strong transition-colors peer-checked:bg-accent" />
+          <span className="absolute left-0.5 top-0.5 size-5 rounded-full bg-white shadow-lift1 transition-transform peer-checked:translate-x-5" />
+        </span>
+      </label>
+
+      {/* Fallback churn. Runs whenever nothing is scheduled. */}
+      <label className="mb-5 flex cursor-pointer items-center justify-between gap-4 rounded-card border border-hair bg-surface-2 px-4 py-3.5">
+        <span>
+          <span className="block text-[14px] font-bold">
+            Keep churning stock when nothing is scheduled
+          </span>
+          <span className="mt-0.5 block text-[12.5px] leading-relaxed text-ink-soft">
+            With no chase card set, the jar keeps filling and releases the best card it can
+            afford at your profit target. Inventory moves on its own, day and night.
+          </span>
+        </span>
+        <span className="relative inline-flex shrink-0">
+          <input
+            type="checkbox"
+            checked={autoEnabled}
+            onChange={(e) => setAutoEnabled(e.currentTarget.checked)}
             className="peer sr-only"
           />
           <span className="h-6 w-11 rounded-full bg-hair-strong transition-colors peer-checked:bg-accent" />
@@ -386,6 +417,25 @@ export default function ChasePanel() {
             )}
           </p>
         )}
+
+        <label className="mt-4 block">
+          <span className="mb-1 block text-[11.5px] font-semibold text-ink-soft">
+            Hold back until this much of the period has passed
+          </span>
+          <input
+            type="number"
+            min={0}
+            max={95}
+            step={5}
+            value={minAge}
+            onChange={(e) => setMinAge(Number(e.currentTarget.value))}
+            className="w-full max-w-[160px] rounded-full border border-hair bg-surface px-3.5 py-2 text-sm outline-none focus:border-accent"
+          />
+          <span className="mt-1 block text-[11px] leading-relaxed text-ink-faint">
+            Percent. At high volume the jar fills in minutes, so a weekly card would be claimed
+            almost immediately. This keeps it alive. Players are never told the number.
+          </span>
+        </label>
 
         <label className="mt-4 flex cursor-pointer items-center justify-between gap-4">
           <span>
