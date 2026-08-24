@@ -207,3 +207,17 @@ CREATE TABLE IF NOT EXISTS chase_cards (
   claimed_spin TEXT,
   updated_at   TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
+
+-- Chase card funding. The chase IS the grail: a hand picked card with its own
+-- escrow jar, carved out of spin revenue rather than sharing the rolling pool.
+-- Target is full market value times a coverage multiple, default 2, so the shop
+-- can replace the card twice over before it goes out.
+ALTER TABLE chase_cards ADD COLUMN IF NOT EXISTS coverage_multiple NUMERIC(6,2) NOT NULL DEFAULT 2;
+ALTER TABLE chase_cards ADD COLUMN IF NOT EXISTS fund_share_pct NUMERIC(5,2) NOT NULL DEFAULT 10;
+ALTER TABLE chase_cards ADD COLUMN IF NOT EXISTS show_progress BOOLEAN NOT NULL DEFAULT FALSE;
+ALTER TABLE chase_cards ADD COLUMN IF NOT EXISTS fund_usd NUMERIC(14,2) NOT NULL DEFAULT 0;
+ALTER TABLE chase_cards ADD COLUMN IF NOT EXISTS seed_usd NUMERIC(14,2) NOT NULL DEFAULT 0;
+
+-- Above this card value the ladder stops being consulted and the ceiling is
+-- pool / coverage. The table stays only where hand tuning is wanted.
+ALTER TABLE matrix_config ADD COLUMN IF NOT EXISTS ladder_handoff_usd NUMERIC(12,2) NOT NULL DEFAULT 50;

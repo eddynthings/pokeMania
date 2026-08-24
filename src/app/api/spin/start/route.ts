@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { attemptClaim, startSpin } from "@/lib/game/claim";
 import { refundCredit, spendCredit } from "@/lib/credits/ledger";
 import { recordRevenue } from "@/lib/matrix/engine";
+import { contributeToFund } from "@/lib/chase";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -39,8 +40,12 @@ export async function POST(req: NextRequest) {
       // Revenue is recognised now, when the credit is consumed and a card is
       // actually owed. The rolling window therefore means "cards dispensed
       // recently", which is what the pool is meant to be backing.
+      //
+      // A slice is carved out first into this machine's chase jar. Carved, not
+      // counted twice: the same dollar never backs both a rare and the chase.
+      const toFund = await contributeToFund(machineId, paid.recognisedUsd);
       await recordRevenue({
-        amountUsd: paid.recognisedUsd,
+        amountUsd: Math.max(0, paid.recognisedUsd - toFund),
         userId,
         reference: spin.id,
         kind: "spin",

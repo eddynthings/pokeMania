@@ -1,5 +1,13 @@
 import { NextRequest, NextResponse } from "next/server";
-import { getChase, listChase, setChase, toPublic, type ChasePeriod } from "@/lib/chase";
+import {
+  fundProgressPct,
+  fundTarget,
+  getChase,
+  listChase,
+  setChase,
+  toPublic,
+  type ChasePeriod,
+} from "@/lib/chase";
 import { applyBlacklist, blockReason, loadBlacklist } from "@/lib/blacklist";
 import { getProvider } from "@/lib/shopify";
 
@@ -47,7 +55,13 @@ export async function GET(req: NextRequest) {
     }
   }
 
-  return NextResponse.json({ chase: await listChase(), inventory });
+  // Admin view carries the jar figures; the player view never does.
+  const chase = (await listChase()).map((c) => ({
+    ...c,
+    fundTargetUsd: fundTarget(c),
+    fundProgressPct: fundProgressPct(c),
+  }));
+  return NextResponse.json({ chase, inventory });
 }
 
 export async function PUT(req: NextRequest) {
@@ -70,10 +84,28 @@ export async function PUT(req: NextRequest) {
         { status: 400 }
       );
     }
+    const cov = Number(body.coverageMultiple ?? 2);
+    if (!(cov >= 1)) {
+      return NextResponse.json(
+        { error: "Coverage must be at least 1, otherwise the card is given away below cost." },
+        { status: 400 }
+      );
+    }
+    const share = Number(body.fundSharePct ?? 10);
+    if (share < 0 || share > 90) {
+      return NextResponse.json(
+        { error: "Fund share must be between 0 and 90 percent of each spin." },
+        { status: 400 }
+      );
+    }
     const chase = await setChase({
       machineId,
       enabled: Boolean(body.enabled),
       period,
+      coverageMultiple: cov,
+      fundSharePct: share,
+      showProgress: Boolean(body.showProgress),
+      seedUsd: Math.max(0, Number(body.seedUsd ?? 0)),
       card: body.card ?? null,
     });
     return NextResponse.json({ ok: true, chase });

@@ -28,6 +28,12 @@ export interface MatrixConfig {
   windowMinutes: number;
   ladder: MatrixTier[];
   bulkBandUsd: number;
+  /**
+   * Card value above which the ladder is no longer consulted. Below it the
+   * hand tuned table governs; above it the ceiling is pool/coverage, which is
+   * self correcting because a release debits the same pool the ceiling reads.
+   */
+  ladderHandoffUsd: number;
   premiumAttemptRate: number;
   coverageMultiplier: number;
   ceilingMode: "debit" | "reset";
@@ -113,6 +119,26 @@ function parseLadder(raw: unknown): MatrixTier[] {
   return tiers.length ? tiers : DEFAULT_LADDER;
 }
 
+/**
+ * Ceiling from ladder and coverage combined.
+ *
+ * The two used to be independent gates that could disagree. Now the ladder only
+ * governs up to the handoff; past it, coverage alone decides, so the ceiling
+ * collapses automatically the moment a release debits the pool.
+ */
+export function ceilingFrom(
+  cfg: MatrixConfig,
+  poolUsd: number,
+  ladderCeilingUsd: number
+): number {
+  const coverageCeiling = poolUsd / Math.max(1, cfg.coverageMultiplier);
+  if (ladderCeilingUsd >= cfg.ladderHandoffUsd) {
+    // Handed off: the table is out of the picture.
+    return Math.max(cfg.bulkBandUsd, coverageCeiling);
+  }
+  return Math.max(cfg.bulkBandUsd, Math.min(ladderCeilingUsd, coverageCeiling));
+}
+
 /** Highest rung whose revenue threshold the pool has reached. */
 export function rungFor(ladder: MatrixTier[], revenueUsd: number): MatrixTier {
   let hit = ladder[0];
@@ -135,6 +161,7 @@ export async function getConfig(): Promise<MatrixConfig> {
     windowMinutes: Number(r.window_minutes ?? 60),
     ladder: parseLadder(r.ladder),
     bulkBandUsd: Number(r.bulk_band_usd ?? 2),
+    ladderHandoffUsd: Number(r.ladder_handoff_usd ?? 50),
     premiumAttemptRate: Number(r.premium_attempt_rate ?? 0.04),
     coverageMultiplier: Number(r.coverage_multiplier ?? 9),
     ceilingMode: (r.ceiling_mode ?? "debit") as "debit" | "reset",
@@ -150,6 +177,7 @@ export async function setConfig(patch: Partial<MatrixConfig>): Promise<MatrixCon
   const map: Partial<Record<keyof MatrixConfig, string>> = {
     windowMinutes: "window_minutes",
     bulkBandUsd: "bulk_band_usd",
+    ladderHandoffUsd: "ladder_handoff_usd",
     premiumAttemptRate: "premium_attempt_rate",
     coverageMultiplier: "coverage_multiplier",
     ceilingMode: "ceiling_mode",
@@ -237,11 +265,7 @@ export async function getState(cfg?: MatrixConfig): Promise<MatrixState> {
   const spendableUsd = Math.max(0, availableUsd - reserveUsd);
 
   const rung = rungFor(config.ladder, revenueUsd);
-  let ceilingUsd = rung.maxCardValueUsd;
-
-  // Coverage brake: never release more than the spendable pool can absorb.
-  const coverageCap = spendableUsd / Math.max(1, config.coverageMultiplier);
-  ceilingUsd = Math.min(ceilingUsd, Math.max(config.bulkBandUsd, coverageCap));
+  let ceilingUsd = ceilingFrom(config, spendableUsd, rung.maxCardValueUsd);
 
   // Margin brake. Payout may not push window margin below the floor.
   const marginPct = revenueUsd > 0 ? ((revenueUsd - payoutUsd) / revenueUsd) * 100 : null;
@@ -405,14 +429,19 @@ export async function reserveCoverage(params: {
       ? availableUsd
       : Math.max(0, availableUsd - reserveUsd);
 
-    // Brake 1: ladder.
+    // Brake 1: ladder, but only below the handoff. Above it coverage governs
+    // on its own, which brake 3 already enforces.
     const rung = rungFor(config.ladder, revenueUsd);
-    if (!params.jackpot && params.cardValueUsd > rung.maxCardValueUsd) {
+    const ceiling = ceilingFrom(config, spendableUsd, rung.maxCardValueUsd);
+    if (!params.jackpot && params.cardValueUsd > ceiling) {
       return {
         ok: false,
         debitId: null,
         debited: 0,
-        reason: `above ladder rung ($${rung.maxCardValueUsd})`,
+        reason:
+          rung.maxCardValueUsd >= config.ladderHandoffUsd
+            ? `above the coverage ceiling ($${round2(ceiling)})`
+            : `above ladder rung ($${rung.maxCardValueUsd})`,
       };
     }
 

@@ -18,6 +18,13 @@ interface Chase {
   period: Period;
   endsAt: string | null;
   claimedAt: string | null;
+  coverageMultiple: number;
+  fundSharePct: number;
+  showProgress: boolean;
+  fundUsd: number;
+  seedUsd: number;
+  fundTargetUsd: number;
+  fundProgressPct: number;
 }
 interface Hit {
   id: string;
@@ -52,6 +59,10 @@ export default function ChasePanel() {
   const [picked, setPicked] = useState<Hit | null>(null);
   const [period, setPeriod] = useState<Period>("week");
   const [enabled, setEnabled] = useState(false);
+  const [coverage, setCoverage] = useState(2);
+  const [sharePct, setSharePct] = useState(10);
+  const [showProgress, setShowProgress] = useState(false);
+  const [seed, setSeed] = useState(0);
   const [state, setState] = useState<"idle" | "saving" | "saved" | "error">("idle");
   const [err, setErr] = useState<string | null>(null);
   const [loaded, setLoaded] = useState(false);
@@ -81,6 +92,10 @@ export default function ChasePanel() {
     const cur = rows.find((r) => r.machineId === machineId);
     setEnabled(Boolean(cur?.enabled));
     setPeriod(cur?.period ?? "week");
+    setCoverage(cur?.coverageMultiple ?? 2);
+    setSharePct(cur?.fundSharePct ?? 10);
+    setShowProgress(Boolean(cur?.showProgress));
+    setSeed(cur?.seedUsd ?? 0);
     setPicked(
       cur?.cardId
         ? {
@@ -107,6 +122,10 @@ export default function ChasePanel() {
           machineId,
           enabled,
           period,
+          coverageMultiple: coverage,
+          fundSharePct: sharePct,
+          showProgress,
+          seedUsd: seed,
           card: picked
             ? {
                 id: picked.id,
@@ -285,6 +304,108 @@ export default function ChasePanel() {
           )}
         </>
       )}
+
+      {/* Funding. The jar is this card's own escrow, carved out of each spin. */}
+      <div className="mb-5 rounded-card border border-hair bg-surface-2 p-4">
+        <p className="text-[13px] font-bold">Funding</p>
+        <p className="mt-0.5 mb-3.5 text-[12.5px] leading-relaxed text-ink-soft">
+          A slice of every spin on this machine goes into the card's own jar. It only becomes
+          winnable once the jar holds full market value times the multiple below. Default is 2,
+          enough to buy the card twice over.
+        </p>
+
+        <div className="grid gap-3 sm:grid-cols-3">
+          <label className="block">
+            <span className="mb-1 block text-[11.5px] font-semibold text-ink-soft">
+              Profit target
+            </span>
+            <input
+              type="number"
+              min={1}
+              step={0.5}
+              value={coverage}
+              onChange={(e) => setCoverage(Number(e.currentTarget.value))}
+              className="w-full rounded-full border border-hair bg-surface px-3.5 py-2 text-sm outline-none focus:border-accent"
+            />
+            <span className="mt-1 block text-[11px] text-ink-faint">
+              times market value
+            </span>
+          </label>
+          <label className="block">
+            <span className="mb-1 block text-[11.5px] font-semibold text-ink-soft">
+              Share of each spin
+            </span>
+            <input
+              type="number"
+              min={0}
+              max={90}
+              step={1}
+              value={sharePct}
+              onChange={(e) => setSharePct(Number(e.currentTarget.value))}
+              className="w-full rounded-full border border-hair bg-surface px-3.5 py-2 text-sm outline-none focus:border-accent"
+            />
+            <span className="mt-1 block text-[11px] text-ink-faint">
+              percent into the jar
+            </span>
+          </label>
+          <label className="block">
+            <span className="mb-1 block text-[11.5px] font-semibold text-ink-soft">
+              Opening balance
+            </span>
+            <input
+              type="number"
+              min={0}
+              step={10}
+              value={seed}
+              onChange={(e) => setSeed(Number(e.currentTarget.value))}
+              className="w-full rounded-full border border-hair bg-surface px-3.5 py-2 text-sm outline-none focus:border-accent"
+            />
+            <span className="mt-1 block text-[11px] text-ink-faint">
+              seed so the bar is not at zero
+            </span>
+          </label>
+        </div>
+
+        {picked && coverage >= 1 && (
+          <p className="mt-3 text-[12.5px] text-ink-soft">
+            Jar target <strong className="text-ink">{usd(picked.priceUsd * coverage)}</strong>
+            {sharePct > 0 && (
+              <>
+                {" "}· about{" "}
+                <strong className="text-ink">
+                  {Math.ceil((picked.priceUsd * coverage - seed) / Math.max(0.01, 4 * (sharePct / 100))).toLocaleString()}
+                </strong>{" "}
+                spins at $4 a play
+              </>
+            )}
+            {current && current.cardId === picked.id && (
+              <>
+                {" "}· currently{" "}
+                <strong className="text-ink">{usd(current.fundUsd + current.seedUsd)}</strong> in the jar
+              </>
+            )}
+          </p>
+        )}
+
+        <label className="mt-4 flex cursor-pointer items-center justify-between gap-4">
+          <span>
+            <span className="block text-[13px] font-semibold">Show a progress bar to players</span>
+            <span className="mt-0.5 block text-[12px] text-ink-soft">
+              Off by default. On means players see how full the jar is.
+            </span>
+          </span>
+          <span className="relative inline-flex shrink-0">
+            <input
+              type="checkbox"
+              checked={showProgress}
+              onChange={(e) => setShowProgress(e.currentTarget.checked)}
+              className="peer sr-only"
+            />
+            <span className="h-6 w-11 rounded-full bg-hair-strong transition-colors peer-checked:bg-accent" />
+            <span className="absolute left-0.5 top-0.5 size-5 rounded-full bg-white shadow-lift1 transition-transform peer-checked:translate-x-5" />
+          </span>
+        </label>
+      </div>
 
       {current?.claimedAt && (
         <p className="mb-4 rounded-2xl bg-good-wash px-4 py-2.5 text-[13px] text-good">

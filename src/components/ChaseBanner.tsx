@@ -5,6 +5,7 @@ import { Crown, Clock } from "@phosphor-icons/react";
 
 interface PublicChase {
   active: boolean;
+  progressPct: number | null;
   name: string | null;
   image: string | null;
   set: string | null;
@@ -75,6 +76,20 @@ export default function ChaseBanner({ machineId }: { machineId: string }) {
           {chase.set}
           {chase.valueUsd != null ? ` · $${chase.valueUsd.toFixed(2)} market` : ""}
         </p>
+        {/* Opt in only. Null means the merchant chose not to show the jar. */}
+        {chase.progressPct != null && (
+          <span className="mt-2 block">
+            <span className="block h-1.5 w-full overflow-hidden rounded-full bg-white/15">
+              <span
+                className="block h-full rounded-full bg-[#f2b544] transition-[width] duration-700"
+                style={{ width: `${chase.progressPct}%` }}
+              />
+            </span>
+            <span className="mt-1 block text-[11px] font-semibold text-white/55">
+              Unlocks at {chase.progressPct}%
+            </span>
+          </span>
+        )}
       </div>
       {left && (
         <span className="hidden shrink-0 items-center gap-1.5 rounded-full border border-white/15 bg-white/10 px-3 py-1.5 text-[11.5px] font-semibold text-white/80 sm:inline-flex">

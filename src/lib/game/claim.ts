@@ -182,9 +182,9 @@ export async function attemptClaim(spinId: string): Promise<SpinRecord> {
    * the ordinary roll so a premium-eligible spin reaches for the chase first.
    */
   let chasePick: InventoryCard | null = null;
-  if (band.premiumAllowed) {
+  {
     const all = await provider.listAvailable();
-    chasePick = await affordableChase(spin.machineId, all, cap);
+    chasePick = await affordableChase(spin.machineId, all);
   }
 
   while (Date.now() - started < CLAIM_BUDGET_MS && attempts < spin.attempts + MAX_ATTEMPTS_PER_REQUEST) {
@@ -220,16 +220,23 @@ export async function attemptClaim(spinId: string): Promise<SpinRecord> {
       continue;
     }
 
+    // The chase card is paid for out of its own escrow jar, which has already
+    // been checked. Running it through the rolling pool as well would gate it
+    // twice and defeat the point of a separate accumulator.
+    const isChase = Boolean(chasePick && candidate.id === chasePick.id);
+
     // Reserve the money BEFORE taking the stock. Doing it the other way round
     // lets concurrent spins each pass the same budget check and overspend.
-    const reservation = await reserveCoverage({
-      spinId,
-      cardId: candidate.id,
-      cardValueUsd: candidate.priceUsd,
-      userId: spin.userId,
-      jackpot: band.jackpotAttempt,
-      config: matrixCfg,
-    });
+    const reservation = isChase
+      ? { ok: true as const, debitId: null, debited: 0, reason: "chase jar" }
+      : await reserveCoverage({
+          spinId,
+          cardId: candidate.id,
+          cardValueUsd: candidate.priceUsd,
+          userId: spin.userId,
+          jackpot: band.jackpotAttempt,
+          config: matrixCfg,
+        });
     if (!reservation.ok) {
       await logAttempt(spinId, candidate.id, "matrix_blocked", reservation.reason);
       exclude.add(candidate.id);
