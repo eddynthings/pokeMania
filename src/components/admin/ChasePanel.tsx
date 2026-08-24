@@ -28,6 +28,8 @@ interface Chase {
   autoEnabled: boolean;
   minAgePct: number;
   autoCeilingPct: number;
+  minRevenueGoalUsd: number;
+  autoValueBias: number;
   rarityWeights: Record<string, number>;
 }
 
@@ -75,6 +77,8 @@ export default function ChasePanel() {
   const [autoEnabled, setAutoEnabled] = useState(true);
   const [minAge, setMinAge] = useState(60);
   const [autoCeiling, setAutoCeiling] = useState(50);
+  const [minGoal, setMinGoal] = useState(500);
+  const [valueBias, setValueBias] = useState(1.5);
   const [weights, setWeights] = useState<Record<string, number>>({ ...DEFAULT_WEIGHTS });
   const [state, setState] = useState<"idle" | "saving" | "saved" | "error">("idle");
   const [err, setErr] = useState<string | null>(null);
@@ -112,6 +116,8 @@ export default function ChasePanel() {
     setAutoEnabled(cur?.autoEnabled ?? true);
     setMinAge(cur?.minAgePct ?? 60);
     setAutoCeiling(cur?.autoCeilingPct ?? 50);
+    setMinGoal(cur?.minRevenueGoalUsd ?? 500);
+    setValueBias(cur?.autoValueBias ?? 1.5);
     setWeights({ ...DEFAULT_WEIGHTS, ...(cur?.rarityWeights ?? {}) });
     setPicked(
       cur?.cardId
@@ -146,6 +152,8 @@ export default function ChasePanel() {
           autoEnabled,
           minAgePct: minAge,
           autoCeilingPct: autoCeiling,
+          minRevenueGoalUsd: minGoal,
+          autoValueBias: valueBias,
           rarityWeights: weights,
           card: picked
             ? {
@@ -246,9 +254,10 @@ export default function ChasePanel() {
             and printed rarity decide rather than dollars alone.
           </p>
 
-          <label className="block max-w-[220px]">
+          <div className="grid gap-3 sm:grid-cols-3">
+          <label className="block">
             <span className="mb-1 block text-[11.5px] font-semibold text-ink-soft">
-              Ceiling, share of window revenue
+              Ceiling, share of revenue
             </span>
             <input
               type="number"
@@ -263,6 +272,42 @@ export default function ChasePanel() {
               Percent. Take $2,000 in the window at 50 and nothing above $1,000 is featured.
             </span>
           </label>
+          <label className="block">
+            <span className="mb-1 block text-[11.5px] font-semibold text-ink-soft">
+              Cold start goal
+            </span>
+            <input
+              type="number"
+              min={0}
+              step={50}
+              value={minGoal}
+              onChange={(e) => setMinGoal(Number(e.currentTarget.value))}
+              className="w-full rounded-full border border-hair bg-surface px-3.5 py-2 text-sm outline-none focus:border-accent"
+            />
+            <span className="mt-1 block text-[11px] leading-relaxed text-ink-faint">
+              The ceiling never drops below this revenue figure, so a lull still shows a card
+              worth chasing.
+            </span>
+          </label>
+          <label className="block">
+            <span className="mb-1 block text-[11.5px] font-semibold text-ink-soft">
+              Headline bias
+            </span>
+            <input
+              type="number"
+              min={0}
+              max={4}
+              step={0.5}
+              value={valueBias}
+              onChange={(e) => setValueBias(Number(e.currentTarget.value))}
+              className="w-full rounded-full border border-hair bg-surface px-3.5 py-2 text-sm outline-none focus:border-accent"
+            />
+            <span className="mt-1 block text-[11px] leading-relaxed text-ink-faint">
+              Pulls the pick toward the top of the band. 0 lets stock depth decide alone, which
+              tends to feature cheap commons.
+            </span>
+          </label>
+          </div>
 
           <p className="mb-2 mt-4 text-[11.5px] font-semibold text-ink-soft">
             Rarity weights, higher shows up more

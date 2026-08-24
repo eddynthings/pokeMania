@@ -1,5 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
+import { getConfig, getState } from "@/lib/matrix/engine";
 import {
+  ensureAutoTarget,
   fundProgressPct,
   fundTarget,
   getChase,
@@ -23,6 +25,17 @@ const PERIODS: ChasePeriod[] = ["day", "week", "month"];
 export async function GET(req: NextRequest) {
   const machineId = req.nextUrl.searchParams.get("machineId");
   if (machineId) {
+    // Seed a target if there is not one yet, so a brand new machine still shows
+    // something to play for rather than an empty banner.
+    try {
+      const snap = await loadBlacklist();
+      const pool = applyBlacklist(await getProvider().listAvailable(), snap);
+      const cfg = await getConfig();
+      const st = await getState(cfg);
+      await ensureAutoTarget(machineId, pool, st.revenueUsd, cfg.bulkBandUsd);
+    } catch {
+      /* inventory unreachable: fall through to whatever is stored */
+    }
     return NextResponse.json(toPublic(await getChase(machineId)));
   }
 
@@ -111,6 +124,8 @@ export async function PUT(req: NextRequest) {
       autoEnabled: body.autoEnabled === undefined ? true : Boolean(body.autoEnabled),
       minAgePct: minAge,
       autoCeilingPct: Number(body.autoCeilingPct ?? 50),
+      minRevenueGoalUsd: Math.max(0, Number(body.minRevenueGoalUsd ?? 500)),
+      autoValueBias: Math.max(0, Number(body.autoValueBias ?? 1.5)),
       rarityWeights: body.rarityWeights,
       period,
       coverageMultiple: cov,

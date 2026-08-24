@@ -28,6 +28,12 @@ export interface ChaseCard {
   autoEnabled: boolean;
   /** Cap on what auto churn may feature, as a share of rolling revenue. */
   autoCeilingPct: number;
+  /** True when the featured card was chosen by auto churn, not by hand. */
+  autoSelected: boolean;
+  /** Pull the featured pick toward the top of the band. 0 ignores value. */
+  autoValueBias: number;
+  /** Selection ceiling never falls below this revenue figure. */
+  minRevenueGoalUsd: number;
   rarityWeights: Record<RarityBand, number>;
   /** Share of the period that must elapse before a manual chase can drop. */
   minAgePct: number;
@@ -74,6 +80,9 @@ function rowToChase(r: any): ChaseCard {
     seedUsd: Number(r.seed_usd ?? 0),
     autoEnabled: r.auto_enabled == null ? true : Boolean(r.auto_enabled),
     autoCeilingPct: Number(r.auto_ceiling_pct ?? 50),
+    autoSelected: Boolean(r.auto_selected ?? false),
+    autoValueBias: Number(r.auto_value_bias ?? 1.5),
+    minRevenueGoalUsd: Number(r.min_revenue_goal_usd ?? 500),
     rarityWeights: parseWeights(r.rarity_weights),
     minAgePct: Number(r.min_age_pct ?? 60),
     enabled: Boolean(r.enabled),
@@ -115,6 +124,8 @@ export async function setChase(input: {
   autoEnabled?: boolean;
   minAgePct?: number;
   autoCeilingPct?: number;
+  minRevenueGoalUsd?: number;
+  autoValueBias?: number;
   rarityWeights?: Partial<Record<RarityBand, number>>;
   card?: {
     id: string;
@@ -130,6 +141,8 @@ export async function setChase(input: {
   const auto = input.autoEnabled ?? true;
   const minAge = input.minAgePct ?? 60;
   const autoCeiling = input.autoCeilingPct ?? 50;
+  const minGoal = input.minRevenueGoalUsd ?? 500;
+  const valueBias = input.autoValueBias ?? 1.5;
   const weightsJson = JSON.stringify(parseWeights(input.rarityWeights ?? null));
 
   if (input.card === null) {
@@ -137,8 +150,9 @@ export async function setChase(input: {
       `INSERT INTO chase_cards
          (machine_id, enabled, period, starts_at, ends_at, auto_enabled, min_age_pct,
           auto_ceiling_pct, rarity_weights, coverage_multiple, fund_share_pct,
-          show_progress, seed_usd, updated_at)
-       VALUES ($1,$2,$3,NOW(),$4,$5,$6,$7,$8,$9,$10,$11,$12,NOW())
+          show_progress, seed_usd, min_revenue_goal_usd, auto_value_bias,
+          auto_selected, updated_at)
+       VALUES ($1,$2,$3,NOW(),$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,FALSE,NOW())
        ON CONFLICT (machine_id) DO UPDATE SET
          enabled = EXCLUDED.enabled, period = EXCLUDED.period,
          auto_enabled = EXCLUDED.auto_enabled, min_age_pct = EXCLUDED.min_age_pct,
@@ -148,6 +162,9 @@ export async function setChase(input: {
          fund_share_pct = EXCLUDED.fund_share_pct,
          show_progress = EXCLUDED.show_progress,
          seed_usd = EXCLUDED.seed_usd,
+         min_revenue_goal_usd = EXCLUDED.min_revenue_goal_usd,
+         auto_value_bias = EXCLUDED.auto_value_bias,
+         auto_selected = FALSE,
          card_id = NULL, card_name = NULL, card_image = NULL, card_value = NULL,
          card_set = NULL, claimed_at = NULL, claimed_by = NULL, claimed_spin = NULL,
          starts_at = NOW(), ends_at = EXCLUDED.ends_at, updated_at = NOW()`,
@@ -164,6 +181,8 @@ export async function setChase(input: {
         input.fundSharePct ?? 10,
         input.showProgress ?? false,
         input.seedUsd ?? 0,
+        minGoal,
+        valueBias,
       ]
     );
     return (await getChase(input.machineId))!;
@@ -183,8 +202,9 @@ export async function setChase(input: {
        (machine_id, enabled, card_id, card_name, card_image, card_value, card_set,
         period, starts_at, ends_at, claimed_at, claimed_by, claimed_spin,
         coverage_multiple, fund_share_pct, show_progress, fund_usd, seed_usd,
-        auto_enabled, min_age_pct, auto_ceiling_pct, rarity_weights, updated_at)
-     VALUES ($1,$2,$3,$4,$5,$6,$7,$8,NOW(),$9,NULL,NULL,NULL,$10,$11,$12,0,$13,$15,$16,$17,$18,NOW())
+        auto_enabled, min_age_pct, auto_ceiling_pct, rarity_weights,
+        min_revenue_goal_usd, auto_value_bias, auto_selected, updated_at)
+     VALUES ($1,$2,$3,$4,$5,$6,$7,$8,NOW(),$9,NULL,NULL,NULL,$10,$11,$12,0,$13,$15,$16,$17,$18,$19,$20,FALSE,NOW())
      ON CONFLICT (machine_id) DO UPDATE SET
        enabled = EXCLUDED.enabled,
        card_id = EXCLUDED.card_id, card_name = EXCLUDED.card_name,
@@ -201,6 +221,9 @@ export async function setChase(input: {
        min_age_pct = EXCLUDED.min_age_pct,
        auto_ceiling_pct = EXCLUDED.auto_ceiling_pct,
        rarity_weights = EXCLUDED.rarity_weights,
+       min_revenue_goal_usd = EXCLUDED.min_revenue_goal_usd,
+       auto_value_bias = EXCLUDED.auto_value_bias,
+       auto_selected = FALSE,
        updated_at = NOW()`,
     [
       input.machineId,
@@ -221,6 +244,8 @@ export async function setChase(input: {
       minAge,
       autoCeiling,
       weightsJson,
+      minGoal,
+      valueBias,
     ]
   );
   return (await getChase(input.machineId))!;
@@ -287,6 +312,19 @@ export function isLive(c: ChaseCard | null): c is ChaseCard {
   return true;
 }
 
+/**
+ * The card currently on the board, however it got there.
+ *
+ * A manual schedule wins. Otherwise auto churn's standing pick is the target.
+ * Either way it stays visible while the jar fills: the card is the revenue
+ * goal, so hiding it during a lull removes the reason to play.
+ */
+export function currentTarget(c: ChaseCard | null): ChaseCard | null {
+  if (!c || !c.cardId || c.claimedAt) return null;
+  if (c.enabled) return isLive(c) ? c : null;
+  return c.autoSelected ? c : null;
+}
+
 /** Auto churn runs whenever no manual card is scheduled. */
 export function isAutoActive(c: ChaseCard | null): boolean {
   if (!c) return true; // no row yet: auto is the default
@@ -324,25 +362,89 @@ export function fundProgressPct(c: ChaseCard): number {
 
 /** Player-safe projection. Deliberately omits every unlock metric. */
 export function toPublic(c: ChaseCard | null): PublicChase {
-  const live = isLive(c);
+  const target = currentTarget(c);
+  const live = Boolean(target);
   return {
     active: live,
     // Progress is opt in. Off means the player is told nothing about the jar.
-    progressPct: live && c!.showProgress ? fundProgressPct(c!) : null,
-    name: live ? c!.cardName : null,
-    image: live ? c!.cardImage : null,
-    set: live ? c!.cardSet : null,
-    valueUsd: live ? c!.cardValue : null,
+    progressPct: live && target!.showProgress ? fundProgressPct(target!) : null,
+    name: live ? target!.cardName : null,
+    image: live ? target!.cardImage : null,
+    set: live ? target!.cardSet : null,
+    valueUsd: live ? target!.cardValue : null,
     period: c?.period ?? "week",
-    endsAt: live ? c!.endsAt : null,
+    // Auto targets have no deadline: they stand until the jar pays for them.
+    endsAt: live && target!.enabled ? target!.endsAt : null,
     claimed: Boolean(c?.claimedAt),
   };
 }
 
-/** Chase cards are held out of ordinary pulls across every machine. */
+/** Featured cards are held out of ordinary pulls across every machine. */
 export async function reservedCardIds(): Promise<Set<string>> {
   const all = await listChase();
-  return new Set(all.filter(isLive).map((c) => c.cardId!));
+  return new Set(
+    all
+      .map(currentTarget)
+      .filter((c): c is ChaseCard => Boolean(c?.cardId))
+      .map((c) => c.cardId!)
+  );
+}
+
+/**
+ * Make sure auto churn has a target on the board.
+ *
+ * Selection ceiling is a share of the greater of window revenue and the
+ * configured floor, so a cold start or a long lull still features a card worth
+ * chasing. The pick then stands until the jar pays for it, rather than being
+ * redrawn every spin, which would make the banner flicker and reset the goal.
+ */
+export async function ensureAutoTarget(
+  machineId: string,
+  pool: InventoryCard[],
+  windowRevenueUsd: number,
+  bulkBandUsd: number
+): Promise<ChaseCard | null> {
+  const c = await getChase(machineId);
+  if (isLive(c)) return c; // a manual schedule owns the board
+  if (!isAutoActive(c)) return null;
+
+  const cfg = c as ChaseCard | null;
+  // Keep the standing pick if it is still real and unclaimed.
+  if (cfg?.autoSelected && cfg.cardId && !cfg.claimedAt) {
+    const still = pool.find((p) => p.id === cfg.cardId && p.quantity > 0);
+    if (still) return cfg;
+  }
+
+  const ceilingPct = cfg?.autoCeilingPct ?? 50;
+  const floorGoal = cfg?.minRevenueGoalUsd ?? 500;
+  const base = Math.max(floorGoal, windowRevenueUsd);
+  const ceiling = (base * ceilingPct) / 100;
+
+  const eligible = pool.filter(
+    (p) => p.quantity > 0 && p.priceUsd > bulkBandUsd && p.priceUsd <= ceiling
+  );
+  const card = weightedAutoPick(
+    eligible,
+    cfg?.rarityWeights ?? parseWeights(null),
+    ceiling,
+    cfg?.autoValueBias ?? 1.5
+  );
+  if (!card) return null;
+
+  const db = await getDb();
+  await db.query(
+    `INSERT INTO chase_cards
+       (machine_id, enabled, auto_selected, card_id, card_name, card_image, card_value,
+        card_set, starts_at, claimed_at, claimed_by, claimed_spin, updated_at)
+     VALUES ($1, FALSE, TRUE, $2,$3,$4,$5,$6, NOW(), NULL, NULL, NULL, NOW())
+     ON CONFLICT (machine_id) DO UPDATE SET
+       auto_selected = TRUE, card_id = EXCLUDED.card_id, card_name = EXCLUDED.card_name,
+       card_image = EXCLUDED.card_image, card_value = EXCLUDED.card_value,
+       card_set = EXCLUDED.card_set, starts_at = NOW(),
+       claimed_at = NULL, claimed_by = NULL, claimed_spin = NULL, updated_at = NOW()`,
+    [machineId, card.id, card.name, card.image, card.priceUsd, card.setName]
+  );
+  return getChase(machineId);
 }
 
 /**
@@ -379,13 +481,21 @@ export interface ChasePick {
  */
 export function weightedAutoPick(
   eligible: InventoryCard[],
-  weights: Record<RarityBand, number>
+  weights: Record<RarityBand, number>,
+  /** Ceiling of the allowed band, used to scale the value term. */
+  ceilingUsd = 0,
+  /** 0 ignores value entirely; higher pulls harder toward the ceiling. */
+  valueBias = 1.5
 ): InventoryCard | null {
   if (!eligible.length) return null;
-  const scored = eligible.map((c) => ({
-    card: c,
-    w: Math.max(0, c.quantity) * (weights[bandOf(c.rarity)] ?? 0),
-  }));
+  const top = ceilingUsd > 0 ? ceilingUsd : Math.max(...eligible.map((c) => c.priceUsd), 1);
+  const scored = eligible.map((c) => {
+    // Depth and rarity say what to move; the value term stops the headline
+    // collapsing to a two dollar common just because there are fifty of them.
+    const base = Math.max(0, c.quantity) * (weights[bandOf(c.rarity)] ?? 0);
+    const valueTerm = valueBias > 0 ? Math.pow(Math.min(1, c.priceUsd / top), valueBias) : 1;
+    return { card: c, w: base * valueTerm };
+  });
   const total = scored.reduce((s, x) => s + x.w, 0);
   if (total <= 0) {
     // Every weight zeroed out: fall back to the cheapest so play continues.
@@ -421,23 +531,12 @@ export async function affordableChase(
     return jar >= cost ? { card, mode: "manual", costUsd: cost } : null;
   }
 
-  if (!isAutoActive(c)) return null;
-  const cfg = c as ChaseCard | null;
-
-  // Volume ceiling. Earning $2,000 in the window at 50 percent means nothing
-  // above $1,000 goes on the board, however deep the jar happens to be.
-  const ceilingPct = cfg?.autoCeilingPct ?? 50;
-  const volumeCeiling = (windowRevenueUsd * ceilingPct) / 100;
-
-  const eligible = pool.filter(
-    (p) =>
-      p.quantity > 0 &&
-      p.priceUsd > bulkBandUsd && // a chase is a rare, not bulk
-      p.priceUsd * coverage <= jar && // the jar has genuinely paid for it
-      p.priceUsd <= volumeCeiling // and volume justifies it
-  );
-
-  const card = weightedAutoPick(eligible, cfg?.rarityWeights ?? parseWeights(null));
+  // Auto: the standing target drops as soon as the jar covers it. Selection
+  // already happened in ensureAutoTarget; this is purely the affordability gate.
+  const target = currentTarget(c);
+  if (!target?.cardId) return null;
+  const card = pool.find((p) => p.id === target.cardId && p.quantity > 0);
   if (!card) return null;
-  return { card, mode: "auto", costUsd: card.priceUsd * coverage };
+  const cost = card.priceUsd * coverage;
+  return jar >= cost ? { card, mode: "auto", costUsd: cost } : null;
 }

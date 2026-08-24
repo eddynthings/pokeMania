@@ -6,7 +6,14 @@ import { machineById } from "../machines";
 import { TIER_ORDER } from "../tiers";
 import { oddsFor } from "../machines.server";
 import { applyBlacklist, blockReason, loadBlacklist } from "../blacklist";
-import { affordableChase, debitFund, markClaimed, reservedCardIds, type ChasePick } from "../chase";
+import {
+  affordableChase,
+  debitFund,
+  ensureAutoTarget,
+  markClaimed,
+  reservedCardIds,
+  type ChasePick,
+} from "../chase";
 import { drawBand, getConfig, releaseCoverage, reserveCoverage } from "../matrix/engine";
 
 /** How long a claimed card is held before the reaper puts it back. */
@@ -186,6 +193,13 @@ export async function attemptClaim(spinId: string): Promise<SpinRecord> {
   let chasePick: ChasePick | null = null;
   {
     const all = applyBlacklist(await provider.listAvailable(), blacklist);
+    // Keep a target on the board even in a lull: the card is the revenue goal.
+    await ensureAutoTarget(
+      spin.machineId,
+      all,
+      band.state.revenueUsd,
+      matrixCfg.bulkBandUsd
+    );
     chasePick = await affordableChase(
       spin.machineId,
       all,

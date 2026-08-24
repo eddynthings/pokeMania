@@ -239,3 +239,16 @@ ALTER TABLE chase_cards ADD COLUMN IF NOT EXISTS min_age_pct NUMERIC(5,2) NOT NU
 ALTER TABLE chase_cards ADD COLUMN IF NOT EXISTS auto_ceiling_pct NUMERIC(5,2) NOT NULL DEFAULT 50;
 -- Weights by printed rarity, so price is not the only selection criterion.
 ALTER TABLE chase_cards ADD COLUMN IF NOT EXISTS rarity_weights TEXT;
+
+-- Auto churn picks a target card and keeps it on the board until the jar can
+-- pay for it. The card IS the revenue goal, so it must survive a quiet hour
+-- rather than vanishing when window revenue dips.
+ALTER TABLE chase_cards ADD COLUMN IF NOT EXISTS auto_selected BOOLEAN NOT NULL DEFAULT FALSE;
+-- Floor under the selection ceiling, so a cold start still features something
+-- worth playing for instead of nothing.
+ALTER TABLE chase_cards ADD COLUMN IF NOT EXISTS min_revenue_goal_usd NUMERIC(12,2) NOT NULL DEFAULT 500;
+
+-- Bias the featured pick toward the top of the allowed band. Quantity and
+-- rarity alone cluster the chase card at a few dollars, which is fine for
+-- churning bulk but makes a poor headline.
+ALTER TABLE chase_cards ADD COLUMN IF NOT EXISTS auto_value_bias NUMERIC(5,2) NOT NULL DEFAULT 1.5;
