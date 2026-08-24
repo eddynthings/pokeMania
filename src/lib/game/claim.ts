@@ -186,7 +186,12 @@ export async function attemptClaim(spinId: string): Promise<SpinRecord> {
   let chasePick: ChasePick | null = null;
   {
     const all = applyBlacklist(await provider.listAvailable(), blacklist);
-    chasePick = await affordableChase(spin.machineId, all);
+    chasePick = await affordableChase(
+      spin.machineId,
+      all,
+      band.state.revenueUsd,
+      matrixCfg.bulkBandUsd
+    );
   }
 
   while (Date.now() - started < CLAIM_BUDGET_MS && attempts < spin.attempts + MAX_ATTEMPTS_PER_REQUEST) {

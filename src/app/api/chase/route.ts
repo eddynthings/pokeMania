@@ -110,6 +110,8 @@ export async function PUT(req: NextRequest) {
       enabled: Boolean(body.enabled),
       autoEnabled: body.autoEnabled === undefined ? true : Boolean(body.autoEnabled),
       minAgePct: minAge,
+      autoCeilingPct: Number(body.autoCeilingPct ?? 50),
+      rarityWeights: body.rarityWeights,
       period,
       coverageMultiple: cov,
       fundSharePct: share,

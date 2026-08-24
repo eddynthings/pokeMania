@@ -42,7 +42,20 @@ export async function GET() {
     }
   }
 
+  const { rows: autoRows } = await db.query<{ card_id: string; detail: string }>(
+    `SELECT card_id, detail FROM claim_attempts WHERE outcome = 'auto_chase' ORDER BY at DESC LIMIT 500`
+  );
+  const autoValues = autoRows
+    .map((r) => Number(/\$([\d.]+)/.exec(r.detail ?? "")?.[1] ?? NaN))
+    .filter((n) => Number.isFinite(n));
+
   return NextResponse.json({
+    autoChase: {
+      releases: autoRows.length,
+      distinctCards: new Set(autoRows.map((r) => r.card_id)).size,
+      minValueUsd: autoValues.length ? Math.min(...autoValues) : null,
+      maxValueUsd: autoValues.length ? Math.max(...autoValues) : null,
+    },
     blacklistIntegrity: {
       spinsChecked: allWon.length,
       breaches: breaches.length,

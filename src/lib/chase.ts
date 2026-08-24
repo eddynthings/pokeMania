@@ -1,6 +1,7 @@
 import "server-only";
 import { getDb } from "./db";
 import type { InventoryCard } from "./shopify/types";
+import { bandOf, parseWeights, type RarityBand } from "./rarity";
 
 /**
  * Chase card.
@@ -25,6 +26,9 @@ export interface ChaseCard {
   seedUsd: number;
   /** With no manual card scheduled, pick the best affordable card from stock. */
   autoEnabled: boolean;
+  /** Cap on what auto churn may feature, as a share of rolling revenue. */
+  autoCeilingPct: number;
+  rarityWeights: Record<RarityBand, number>;
   /** Share of the period that must elapse before a manual chase can drop. */
   minAgePct: number;
   enabled: boolean;
@@ -69,6 +73,8 @@ function rowToChase(r: any): ChaseCard {
     fundUsd: Number(r.fund_usd ?? 0),
     seedUsd: Number(r.seed_usd ?? 0),
     autoEnabled: r.auto_enabled == null ? true : Boolean(r.auto_enabled),
+    autoCeilingPct: Number(r.auto_ceiling_pct ?? 50),
+    rarityWeights: parseWeights(r.rarity_weights),
     minAgePct: Number(r.min_age_pct ?? 60),
     enabled: Boolean(r.enabled),
     cardId: r.card_id ?? null,
@@ -108,6 +114,8 @@ export async function setChase(input: {
   seedUsd?: number;
   autoEnabled?: boolean;
   minAgePct?: number;
+  autoCeilingPct?: number;
+  rarityWeights?: Partial<Record<RarityBand, number>>;
   card?: {
     id: string;
     name: string;
@@ -121,19 +129,42 @@ export async function setChase(input: {
   const endsAt = new Date(Date.now() + PERIOD_MS[period]).toISOString();
   const auto = input.autoEnabled ?? true;
   const minAge = input.minAgePct ?? 60;
+  const autoCeiling = input.autoCeilingPct ?? 50;
+  const weightsJson = JSON.stringify(parseWeights(input.rarityWeights ?? null));
 
   if (input.card === null) {
     await db.query(
       `INSERT INTO chase_cards
-         (machine_id, enabled, period, starts_at, ends_at, auto_enabled, min_age_pct, updated_at)
-       VALUES ($1,$2,$3,NOW(),$4,$5,$6,NOW())
+         (machine_id, enabled, period, starts_at, ends_at, auto_enabled, min_age_pct,
+          auto_ceiling_pct, rarity_weights, coverage_multiple, fund_share_pct,
+          show_progress, seed_usd, updated_at)
+       VALUES ($1,$2,$3,NOW(),$4,$5,$6,$7,$8,$9,$10,$11,$12,NOW())
        ON CONFLICT (machine_id) DO UPDATE SET
          enabled = EXCLUDED.enabled, period = EXCLUDED.period,
          auto_enabled = EXCLUDED.auto_enabled, min_age_pct = EXCLUDED.min_age_pct,
+         auto_ceiling_pct = EXCLUDED.auto_ceiling_pct,
+         rarity_weights = EXCLUDED.rarity_weights,
+         coverage_multiple = EXCLUDED.coverage_multiple,
+         fund_share_pct = EXCLUDED.fund_share_pct,
+         show_progress = EXCLUDED.show_progress,
+         seed_usd = EXCLUDED.seed_usd,
          card_id = NULL, card_name = NULL, card_image = NULL, card_value = NULL,
          card_set = NULL, claimed_at = NULL, claimed_by = NULL, claimed_spin = NULL,
          starts_at = NOW(), ends_at = EXCLUDED.ends_at, updated_at = NOW()`,
-      [input.machineId, input.enabled, period, endsAt, auto, minAge]
+      [
+        input.machineId,
+        input.enabled,
+        period,
+        endsAt,
+        auto,
+        minAge,
+        autoCeiling,
+        weightsJson,
+        input.coverageMultiple ?? 2,
+        input.fundSharePct ?? 10,
+        input.showProgress ?? false,
+        input.seedUsd ?? 0,
+      ]
     );
     return (await getChase(input.machineId))!;
   }
@@ -152,8 +183,8 @@ export async function setChase(input: {
        (machine_id, enabled, card_id, card_name, card_image, card_value, card_set,
         period, starts_at, ends_at, claimed_at, claimed_by, claimed_spin,
         coverage_multiple, fund_share_pct, show_progress, fund_usd, seed_usd,
-        auto_enabled, min_age_pct, updated_at)
-     VALUES ($1,$2,$3,$4,$5,$6,$7,$8,NOW(),$9,NULL,NULL,NULL,$10,$11,$12,0,$13,$15,$16,NOW())
+        auto_enabled, min_age_pct, auto_ceiling_pct, rarity_weights, updated_at)
+     VALUES ($1,$2,$3,$4,$5,$6,$7,$8,NOW(),$9,NULL,NULL,NULL,$10,$11,$12,0,$13,$15,$16,$17,$18,NOW())
      ON CONFLICT (machine_id) DO UPDATE SET
        enabled = EXCLUDED.enabled,
        card_id = EXCLUDED.card_id, card_name = EXCLUDED.card_name,
@@ -168,6 +199,8 @@ export async function setChase(input: {
        seed_usd = EXCLUDED.seed_usd,
        auto_enabled = EXCLUDED.auto_enabled,
        min_age_pct = EXCLUDED.min_age_pct,
+       auto_ceiling_pct = EXCLUDED.auto_ceiling_pct,
+       rarity_weights = EXCLUDED.rarity_weights,
        updated_at = NOW()`,
     [
       input.machineId,
@@ -186,6 +219,8 @@ export async function setChase(input: {
       Boolean(sameCard),
       auto,
       minAge,
+      autoCeiling,
+      weightsJson,
     ]
   );
   return (await getChase(input.machineId))!;
@@ -334,9 +369,43 @@ export interface ChasePick {
  *
  * The pool passed in must already have the blacklist applied.
  */
+/**
+ * Weighted pick for auto churn.
+ *
+ * Price alone would surface the single most expensive card every time. Instead
+ * weight by how many copies are held (depth is what needs moving) and by
+ * printed rarity, then draw. Cheap and plentiful wins more often, scarce cards
+ * still appear.
+ */
+export function weightedAutoPick(
+  eligible: InventoryCard[],
+  weights: Record<RarityBand, number>
+): InventoryCard | null {
+  if (!eligible.length) return null;
+  const scored = eligible.map((c) => ({
+    card: c,
+    w: Math.max(0, c.quantity) * (weights[bandOf(c.rarity)] ?? 0),
+  }));
+  const total = scored.reduce((s, x) => s + x.w, 0);
+  if (total <= 0) {
+    // Every weight zeroed out: fall back to the cheapest so play continues.
+    return [...eligible].sort((a, b) => a.priceUsd - b.priceUsd)[0] ?? null;
+  }
+  let r = Math.random() * total;
+  for (const x of scored) {
+    if (r < x.w) return x.card;
+    r -= x.w;
+  }
+  return scored[scored.length - 1].card;
+}
+
 export async function affordableChase(
   machineId: string,
-  pool: InventoryCard[]
+  pool: InventoryCard[],
+  /** Revenue in the rolling window. Caps what auto churn may feature. */
+  windowRevenueUsd = 0,
+  /** Cards at or below this are bulk and never featured as a chase. */
+  bulkBandUsd = 2
 ): Promise<ChasePick | null> {
   const c = await getChase(machineId);
   const coverage = c?.coverageMultiple ?? 2;
@@ -353,13 +422,22 @@ export async function affordableChase(
   }
 
   if (!isAutoActive(c)) return null;
+  const cfg = c as ChaseCard | null;
 
-  // Best card the jar can cover. Sorting descending means the churn always
-  // reaches for the most valuable thing it has genuinely paid for.
-  const affordable = pool
-    .filter((p) => p.quantity > 0 && p.priceUsd * coverage <= jar)
-    .sort((a, b) => b.priceUsd - a.priceUsd);
-  const card = affordable[0];
+  // Volume ceiling. Earning $2,000 in the window at 50 percent means nothing
+  // above $1,000 goes on the board, however deep the jar happens to be.
+  const ceilingPct = cfg?.autoCeilingPct ?? 50;
+  const volumeCeiling = (windowRevenueUsd * ceilingPct) / 100;
+
+  const eligible = pool.filter(
+    (p) =>
+      p.quantity > 0 &&
+      p.priceUsd > bulkBandUsd && // a chase is a rare, not bulk
+      p.priceUsd * coverage <= jar && // the jar has genuinely paid for it
+      p.priceUsd <= volumeCeiling // and volume justifies it
+  );
+
+  const card = weightedAutoPick(eligible, cfg?.rarityWeights ?? parseWeights(null));
   if (!card) return null;
   return { card, mode: "auto", costUsd: card.priceUsd * coverage };
 }

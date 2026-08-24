@@ -27,7 +27,14 @@ interface Chase {
   fundProgressPct: number;
   autoEnabled: boolean;
   minAgePct: number;
+  autoCeilingPct: number;
+  rarityWeights: Record<string, number>;
 }
+
+const RARITY_BANDS = ["common", "uncommon", "rare", "holo", "ultra", "secret", "promo"] as const;
+const DEFAULT_WEIGHTS: Record<string, number> = {
+  common: 1, uncommon: 1, rare: 0.9, holo: 0.7, ultra: 0.4, secret: 0.2, promo: 0.6,
+};
 interface Hit {
   id: string;
   name: string;
@@ -67,6 +74,8 @@ export default function ChasePanel() {
   const [seed, setSeed] = useState(0);
   const [autoEnabled, setAutoEnabled] = useState(true);
   const [minAge, setMinAge] = useState(60);
+  const [autoCeiling, setAutoCeiling] = useState(50);
+  const [weights, setWeights] = useState<Record<string, number>>({ ...DEFAULT_WEIGHTS });
   const [state, setState] = useState<"idle" | "saving" | "saved" | "error">("idle");
   const [err, setErr] = useState<string | null>(null);
   const [loaded, setLoaded] = useState(false);
@@ -102,6 +111,8 @@ export default function ChasePanel() {
     setSeed(cur?.seedUsd ?? 0);
     setAutoEnabled(cur?.autoEnabled ?? true);
     setMinAge(cur?.minAgePct ?? 60);
+    setAutoCeiling(cur?.autoCeilingPct ?? 50);
+    setWeights({ ...DEFAULT_WEIGHTS, ...(cur?.rarityWeights ?? {}) });
     setPicked(
       cur?.cardId
         ? {
@@ -134,6 +145,8 @@ export default function ChasePanel() {
           seedUsd: seed,
           autoEnabled,
           minAgePct: minAge,
+          autoCeilingPct: autoCeiling,
+          rarityWeights: weights,
           card: picked
             ? {
                 id: picked.id,
@@ -222,6 +235,62 @@ export default function ChasePanel() {
           <span className="absolute left-0.5 top-0.5 size-5 rounded-full bg-white shadow-lift1 transition-transform peer-checked:translate-x-5" />
         </span>
       </label>
+
+      {/* How auto churn decides what to feature. */}
+      {autoEnabled && (
+        <div className="mb-5 rounded-card border border-hair bg-surface-2 p-4">
+          <p className="text-[13px] font-bold">What auto churn may feature</p>
+          <p className="mt-0.5 mb-3.5 text-[12.5px] leading-relaxed text-ink-soft">
+            Price alone would surface your single best card every time. The ceiling ties what
+            can appear to how much you are actually taking, and the weights let depth of stock
+            and printed rarity decide rather than dollars alone.
+          </p>
+
+          <label className="block max-w-[220px]">
+            <span className="mb-1 block text-[11.5px] font-semibold text-ink-soft">
+              Ceiling, share of window revenue
+            </span>
+            <input
+              type="number"
+              min={1}
+              max={100}
+              step={5}
+              value={autoCeiling}
+              onChange={(e) => setAutoCeiling(Number(e.currentTarget.value))}
+              className="w-full rounded-full border border-hair bg-surface px-3.5 py-2 text-sm outline-none focus:border-accent"
+            />
+            <span className="mt-1 block text-[11px] leading-relaxed text-ink-faint">
+              Percent. Take $2,000 in the window at 50 and nothing above $1,000 is featured.
+            </span>
+          </label>
+
+          <p className="mb-2 mt-4 text-[11.5px] font-semibold text-ink-soft">
+            Rarity weights, higher shows up more
+          </p>
+          <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+            {RARITY_BANDS.map((b) => (
+              <label key={b} className="block">
+                <span className="mb-1 block text-[11px] capitalize text-ink-faint">{b}</span>
+                <input
+                  type="number"
+                  min={0}
+                  max={5}
+                  step={0.1}
+                  value={weights[b] ?? 0}
+                  onChange={(e) =>
+                    setWeights({ ...weights, [b]: Number(e.currentTarget.value) })
+                  }
+                  className="w-full rounded-full border border-hair bg-surface px-3 py-1.5 text-[13px] outline-none focus:border-accent"
+                />
+              </label>
+            ))}
+          </div>
+          <p className="mt-2 text-[11px] leading-relaxed text-ink-faint">
+            A card's chance is its stock count times its rarity weight, so ten copies of a
+            common beat one copy of a secret rare unless you say otherwise.
+          </p>
+        </div>
+      )}
 
       <label className="mb-1.5 block text-[13px] font-semibold">Machine</label>
       <div className="mb-4 flex flex-wrap gap-1.5">

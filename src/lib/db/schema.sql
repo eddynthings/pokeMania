@@ -231,3 +231,11 @@ ALTER TABLE chase_cards ADD COLUMN IF NOT EXISTS auto_enabled BOOLEAN NOT NULL D
 -- period has passed. Never shown to players: a published window would just
 -- move the load spike rather than remove it.
 ALTER TABLE chase_cards ADD COLUMN IF NOT EXISTS min_age_pct NUMERIC(5,2) NOT NULL DEFAULT 60;
+
+-- Auto churn selection controls.
+-- Ceiling: the card auto churn may feature is capped at a share of revenue in
+-- the rolling window, so a quiet hour cannot put a $5k card on the board just
+-- because it happens to be in stock.
+ALTER TABLE chase_cards ADD COLUMN IF NOT EXISTS auto_ceiling_pct NUMERIC(5,2) NOT NULL DEFAULT 50;
+-- Weights by printed rarity, so price is not the only selection criterion.
+ALTER TABLE chase_cards ADD COLUMN IF NOT EXISTS rarity_weights TEXT;
