@@ -180,9 +180,22 @@ export async function attemptClaim(spinId: string): Promise<SpinRecord> {
   // pool, and chase cards are set aside so they cannot fall out by accident.
   const blacklist = await loadBlacklist();
   const reserved = await reservedCardIds();
-  let pool = applyBlacklist(await provider.listAvailable(), blacklist).filter(
-    (c) => !reserved.has(c.id)
-  );
+
+  /**
+   * Hold back exactly ONE copy of a featured card, not the whole SKU.
+   *
+   * Selection weights by stock depth, so the featured card is usually one the
+   * shop has several of. Parking every copy for however long the chase stands
+   * takes real inventory out of circulation for no benefit: the chase only
+   * needs a single copy set aside.
+   */
+  const holdOneCopy = (cards: InventoryCard[]) =>
+    cards
+      .map((c) =>
+        reserved.has(c.id) ? { ...c, quantity: c.quantity - 1 } : c
+      )
+      .filter((c) => c.quantity > 0);
+  let pool = holdOneCopy(applyBlacklist(await provider.listAvailable(), blacklist));
 
   /**
    * The featured card is the prize when the pool can fund it. Checked before
@@ -216,9 +229,7 @@ export async function attemptClaim(spinId: string): Promise<SpinRecord> {
         : pickCandidate(pool, spin.machineId, exclude, cap);
     if (!candidate) {
       // refresh once before giving up
-      pool = applyBlacklist(await provider.listAvailable(), blacklist).filter(
-        (c) => !reserved.has(c.id)
-      );
+      pool = holdOneCopy(applyBlacklist(await provider.listAvailable(), blacklist));
       const retryCandidate = pickCandidate(pool, spin.machineId, exclude, cap);
       if (!retryCandidate) {
         await db.query(`UPDATE spins SET status='exhausted', attempts=$2 WHERE id=$1`, [

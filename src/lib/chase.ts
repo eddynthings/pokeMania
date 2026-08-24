@@ -438,6 +438,10 @@ export async function ensureAutoTarget(
         card_set, starts_at, claimed_at, claimed_by, claimed_spin, updated_at)
      VALUES ($1, FALSE, TRUE, $2,$3,$4,$5,$6, NOW(), NULL, NULL, NULL, NOW())
      ON CONFLICT (machine_id) DO UPDATE SET
+       -- Clear the manual flags too. Without this an auto pick made after a
+       -- scheduled chase was claimed inherits enabled, its old deadline and its
+       -- age gate, and gets treated as a manual run it never was.
+       enabled = FALSE, ends_at = NULL,
        auto_selected = TRUE, card_id = EXCLUDED.card_id, card_name = EXCLUDED.card_name,
        card_image = EXCLUDED.card_image, card_value = EXCLUDED.card_value,
        card_set = EXCLUDED.card_set, starts_at = NOW(),
