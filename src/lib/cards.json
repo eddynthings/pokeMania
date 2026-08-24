@@ -1,0 +1,978 @@
+[
+ {
+  "id": "swsh7-52",
+  "name": "Chinchou",
+  "set": "Evolving Skies",
+  "number": "52/203",
+  "rarity": "Common",
+  "hp": "70",
+  "types": [
+   "Lightning"
+  ],
+  "artist": "sowsow",
+  "year": "2021",
+  "image": "https://images.pokemontcg.io/swsh7/52_hires.png",
+  "market": 0.24,
+  "tier": "Common"
+ },
+ {
+  "id": "swsh7-35",
+  "name": "Carvanha",
+  "set": "Evolving Skies",
+  "number": "35/203",
+  "rarity": "Common",
+  "hp": "50",
+  "types": [
+   "Water"
+  ],
+  "artist": "Kyoko Umemoto",
+  "year": "2021",
+  "image": "https://images.pokemontcg.io/swsh7/35_hires.png",
+  "market": 0.2,
+  "tier": "Common"
+ },
+ {
+  "id": "base1-54",
+  "name": "Metapod",
+  "set": "Base",
+  "number": "54/102",
+  "rarity": "Common",
+  "hp": "70",
+  "types": [
+   "Grass"
+  ],
+  "artist": "Ken Sugimori",
+  "year": "1999",
+  "image": "https://images.pokemontcg.io/base1/54_hires.png",
+  "market": 1.01,
+  "tier": "Common"
+ },
+ {
+  "id": "swsh7-63",
+  "name": "Galarian Articuno",
+  "set": "Evolving Skies",
+  "number": "63/203",
+  "rarity": "Rare Holo",
+  "hp": "120",
+  "types": [
+   "Psychic"
+  ],
+  "artist": "Kagemaru Himeno",
+  "year": "2021",
+  "image": "https://images.pokemontcg.io/swsh7/63_hires.png",
+  "market": 0.61,
+  "tier": "Common"
+ },
+ {
+  "id": "swsh7-32",
+  "name": "Lotad",
+  "set": "Evolving Skies",
+  "number": "32/203",
+  "rarity": "Common",
+  "hp": "60",
+  "types": [
+   "Water"
+  ],
+  "artist": "Teeziro",
+  "year": "2021",
+  "image": "https://images.pokemontcg.io/swsh7/32_hires.png",
+  "market": 0.23,
+  "tier": "Common"
+ },
+ {
+  "id": "base1-34",
+  "name": "Machoke",
+  "set": "Base",
+  "number": "34/102",
+  "rarity": "Uncommon",
+  "hp": "80",
+  "types": [
+   "Fighting"
+  ],
+  "artist": "Ken Sugimori",
+  "year": "1999",
+  "image": "https://images.pokemontcg.io/base1/34_hires.png",
+  "market": 1.01,
+  "tier": "Common"
+ },
+ {
+  "id": "swsh7-11",
+  "name": "Dwebble",
+  "set": "Evolving Skies",
+  "number": "11/203",
+  "rarity": "Common",
+  "hp": "60",
+  "types": [
+   "Grass"
+  ],
+  "artist": "Shigenori Negishi",
+  "year": "2021",
+  "image": "https://images.pokemontcg.io/swsh7/11_hires.png",
+  "market": 0.19,
+  "tier": "Common"
+ },
+ {
+  "id": "swsh7-46",
+  "name": "Wishiwashi",
+  "set": "Evolving Skies",
+  "number": "46/203",
+  "rarity": "Rare",
+  "hp": "30",
+  "types": [
+   "Water"
+  ],
+  "artist": "Teeziro",
+  "year": "2021",
+  "image": "https://images.pokemontcg.io/swsh7/46_hires.png",
+  "market": 0.21,
+  "tier": "Common"
+ },
+ {
+  "id": "swsh7-25",
+  "name": "Golduck",
+  "set": "Evolving Skies",
+  "number": "25/203",
+  "rarity": "Uncommon",
+  "hp": "120",
+  "types": [
+   "Water"
+  ],
+  "artist": "Kyoko Umemoto",
+  "year": "2021",
+  "image": "https://images.pokemontcg.io/swsh7/25_hires.png",
+  "market": 0.27,
+  "tier": "Common"
+ },
+ {
+  "id": "swsh7-58",
+  "name": "Dracozolt V",
+  "set": "Evolving Skies",
+  "number": "58/203",
+  "rarity": "Rare Holo V",
+  "hp": "220",
+  "types": [
+   "Lightning"
+  ],
+  "artist": "Ryota Murayama",
+  "year": "2021",
+  "image": "https://images.pokemontcg.io/swsh7/58_hires.png",
+  "market": 1.2,
+  "tier": "Common"
+ },
+ {
+  "id": "swsh7-23",
+  "name": "Pyroar",
+  "set": "Evolving Skies",
+  "number": "23/203",
+  "rarity": "Uncommon",
+  "hp": "130",
+  "types": [
+   "Fire"
+  ],
+  "artist": "Hitoshi Ariga",
+  "year": "2021",
+  "image": "https://images.pokemontcg.io/swsh7/23_hires.png",
+  "market": 0.22,
+  "tier": "Common"
+ },
+ {
+  "id": "swsh7-13",
+  "name": "Trevenant V",
+  "set": "Evolving Skies",
+  "number": "13/203",
+  "rarity": "Rare Holo V",
+  "hp": "210",
+  "types": [
+   "Grass"
+  ],
+  "artist": "MUGENUP",
+  "year": "2021",
+  "image": "https://images.pokemontcg.io/swsh7/13_hires.png",
+  "market": 0.82,
+  "tier": "Common"
+ },
+ {
+  "id": "swsh7-1",
+  "name": "Pinsir",
+  "set": "Evolving Skies",
+  "number": "1/203",
+  "rarity": "Rare",
+  "hp": "120",
+  "types": [
+   "Grass"
+  ],
+  "artist": "Shin Nagasawa",
+  "year": "2021",
+  "image": "https://images.pokemontcg.io/swsh7/1_hires.png",
+  "market": 0.29,
+  "tier": "Common"
+ },
+ {
+  "id": "swsh7-20",
+  "name": "Victini",
+  "set": "Evolving Skies",
+  "number": "20/203",
+  "rarity": "Rare Holo",
+  "hp": "60",
+  "types": [
+   "Fire"
+  ],
+  "artist": "Teeziro",
+  "year": "2021",
+  "image": "https://images.pokemontcg.io/swsh7/20_hires.png",
+  "market": 0.38,
+  "tier": "Common"
+ },
+ {
+  "id": "base1-26",
+  "name": "Dratini",
+  "set": "Base",
+  "number": "26/102",
+  "rarity": "Uncommon",
+  "hp": "40",
+  "types": [
+   "Colorless"
+  ],
+  "artist": "Ken Sugimori",
+  "year": "1999",
+  "image": "https://images.pokemontcg.io/base1/26_hires.png",
+  "market": 3.32,
+  "tier": "Uncommon"
+ },
+ {
+  "id": "base2-58",
+  "name": "Oddish",
+  "set": "Jungle",
+  "number": "58/64",
+  "rarity": "Common",
+  "hp": "50",
+  "types": [
+   "Grass"
+  ],
+  "artist": "Keiji Kinebuchi",
+  "year": "1999",
+  "image": "https://images.pokemontcg.io/base2/58_hires.png",
+  "market": 3.89,
+  "tier": "Uncommon"
+ },
+ {
+  "id": "base2-40",
+  "name": "Nidorina",
+  "set": "Jungle",
+  "number": "40/64",
+  "rarity": "Uncommon",
+  "hp": "70",
+  "types": [
+   "Grass"
+  ],
+  "artist": "Ken Sugimori",
+  "year": "1999",
+  "image": "https://images.pokemontcg.io/base2/40_hires.png",
+  "market": 3.94,
+  "tier": "Uncommon"
+ },
+ {
+  "id": "base2-34",
+  "name": "Dodrio",
+  "set": "Jungle",
+  "number": "34/64",
+  "rarity": "Uncommon",
+  "hp": "70",
+  "types": [
+   "Colorless"
+  ],
+  "artist": "Mitsuhiro Arita",
+  "year": "1999",
+  "image": "https://images.pokemontcg.io/base2/34_hires.png",
+  "market": 4.22,
+  "tier": "Uncommon"
+ },
+ {
+  "id": "base2-52",
+  "name": "Exeggcute",
+  "set": "Jungle",
+  "number": "52/64",
+  "rarity": "Common",
+  "hp": "50",
+  "types": [
+   "Grass"
+  ],
+  "artist": "Mitsuhiro Arita",
+  "year": "1999",
+  "image": "https://images.pokemontcg.io/base2/52_hires.png",
+  "market": 2.96,
+  "tier": "Uncommon"
+ },
+ {
+  "id": "base1-40",
+  "name": "Raticate",
+  "set": "Base",
+  "number": "40/102",
+  "rarity": "Uncommon",
+  "hp": "60",
+  "types": [
+   "Colorless"
+  ],
+  "artist": "Ken Sugimori",
+  "year": "1999",
+  "image": "https://images.pokemontcg.io/base1/40_hires.png",
+  "market": 3.07,
+  "tier": "Uncommon"
+ },
+ {
+  "id": "swsh7-7",
+  "name": "Leafeon V",
+  "set": "Evolving Skies",
+  "number": "7/203",
+  "rarity": "Rare Holo V",
+  "hp": "200",
+  "types": [
+   "Grass"
+  ],
+  "artist": "5ban Graphics",
+  "year": "2021",
+  "image": "https://images.pokemontcg.io/swsh7/7_hires.png",
+  "market": 2.96,
+  "tier": "Uncommon"
+ },
+ {
+  "id": "base1-35",
+  "name": "Magikarp",
+  "set": "Base",
+  "number": "35/102",
+  "rarity": "Uncommon",
+  "hp": "30",
+  "types": [
+   "Water"
+  ],
+  "artist": "Mitsuhiro Arita",
+  "year": "1999",
+  "image": "https://images.pokemontcg.io/base1/35_hires.png",
+  "market": 2.59,
+  "tier": "Uncommon"
+ },
+ {
+  "id": "base1-32",
+  "name": "Kadabra",
+  "set": "Base",
+  "number": "32/102",
+  "rarity": "Uncommon",
+  "hp": "60",
+  "types": [
+   "Psychic"
+  ],
+  "artist": "Ken Sugimori",
+  "year": "1999",
+  "image": "https://images.pokemontcg.io/base1/32_hires.png",
+  "market": 2.0,
+  "tier": "Uncommon"
+ },
+ {
+  "id": "base1-29",
+  "name": "Haunter",
+  "set": "Base",
+  "number": "29/102",
+  "rarity": "Uncommon",
+  "hp": "60",
+  "types": [
+   "Psychic"
+  ],
+  "artist": "Keiji Kinebuchi",
+  "year": "1999",
+  "image": "https://images.pokemontcg.io/base1/29_hires.png",
+  "market": 2.24,
+  "tier": "Uncommon"
+ },
+ {
+  "id": "base2-36",
+  "name": "Fearow",
+  "set": "Jungle",
+  "number": "36/64",
+  "rarity": "Uncommon",
+  "hp": "70",
+  "types": [
+   "Colorless"
+  ],
+  "artist": "Mitsuhiro Arita",
+  "year": "1999",
+  "image": "https://images.pokemontcg.io/base2/36_hires.png",
+  "market": 4.39,
+  "tier": "Uncommon"
+ },
+ {
+  "id": "base2-53",
+  "name": "Goldeen",
+  "set": "Jungle",
+  "number": "53/64",
+  "rarity": "Common",
+  "hp": "40",
+  "types": [
+   "Water"
+  ],
+  "artist": "Kagemaru Himeno",
+  "year": "1999",
+  "image": "https://images.pokemontcg.io/base2/53_hires.png",
+  "market": 2.43,
+  "tier": "Uncommon"
+ },
+ {
+  "id": "base2-37",
+  "name": "Gloom",
+  "set": "Jungle",
+  "number": "37/64",
+  "rarity": "Uncommon",
+  "hp": "60",
+  "types": [
+   "Grass"
+  ],
+  "artist": "Keiji Kinebuchi",
+  "year": "1999",
+  "image": "https://images.pokemontcg.io/base2/37_hires.png",
+  "market": 5.16,
+  "tier": "Uncommon"
+ },
+ {
+  "id": "swsh7-28",
+  "name": "Gyarados V",
+  "set": "Evolving Skies",
+  "number": "28/203",
+  "rarity": "Rare Holo V",
+  "hp": "220",
+  "types": [
+   "Water"
+  ],
+  "artist": "PLANETA Tsuji",
+  "year": "2021",
+  "image": "https://images.pokemontcg.io/swsh7/28_hires.png",
+  "market": 2.22,
+  "tier": "Uncommon"
+ },
+ {
+  "id": "base2-23",
+  "name": "Nidoqueen",
+  "set": "Jungle",
+  "number": "23/64",
+  "rarity": "Rare",
+  "hp": "90",
+  "types": [
+   "Grass"
+  ],
+  "artist": "Ken Sugimori",
+  "year": "1999",
+  "image": "https://images.pokemontcg.io/base2/23_hires.png",
+  "market": 20.68,
+  "tier": "Rare"
+ },
+ {
+  "id": "swsh7-8",
+  "name": "Leafeon VMAX",
+  "set": "Evolving Skies",
+  "number": "8/203",
+  "rarity": "Rare Holo VMAX",
+  "hp": "310",
+  "types": [
+   "Grass"
+  ],
+  "artist": "PLANETA Tsuji",
+  "year": "2021",
+  "image": "https://images.pokemontcg.io/swsh7/8_hires.png",
+  "market": 11.29,
+  "tier": "Rare"
+ },
+ {
+  "id": "base2-33",
+  "name": "Butterfree",
+  "set": "Jungle",
+  "number": "33/64",
+  "rarity": "Uncommon",
+  "hp": "70",
+  "types": [
+   "Grass"
+  ],
+  "artist": "Kagemaru Himeno",
+  "year": "1999",
+  "image": "https://images.pokemontcg.io/base2/33_hires.png",
+  "market": 16.43,
+  "tier": "Rare"
+ },
+ {
+  "id": "base2-31",
+  "name": "Vileplume",
+  "set": "Jungle",
+  "number": "31/64",
+  "rarity": "Rare",
+  "hp": "80",
+  "types": [
+   "Grass"
+  ],
+  "artist": "Keiji Kinebuchi",
+  "year": "1999",
+  "image": "https://images.pokemontcg.io/base2/31_hires.png",
+  "market": 16.3,
+  "tier": "Rare"
+ },
+ {
+  "id": "base2-29",
+  "name": "Venomoth",
+  "set": "Jungle",
+  "number": "29/64",
+  "rarity": "Rare",
+  "hp": "70",
+  "types": [
+   "Grass"
+  ],
+  "artist": "Ken Sugimori",
+  "year": "1999",
+  "image": "https://images.pokemontcg.io/base2/29_hires.png",
+  "market": 13.74,
+  "tier": "Rare"
+ },
+ {
+  "id": "base2-54",
+  "name": "Jigglypuff",
+  "set": "Jungle",
+  "number": "54/64",
+  "rarity": "Common",
+  "hp": "60",
+  "types": [
+   "Colorless"
+  ],
+  "artist": "Kagemaru Himeno",
+  "year": "1999",
+  "image": "https://images.pokemontcg.io/base2/54_hires.png",
+  "market": 8.71,
+  "tier": "Rare"
+ },
+ {
+  "id": "base2-50",
+  "name": "Cubone",
+  "set": "Jungle",
+  "number": "50/64",
+  "rarity": "Common",
+  "hp": "40",
+  "types": [
+   "Fighting"
+  ],
+  "artist": "Mitsuhiro Arita",
+  "year": "1999",
+  "image": "https://images.pokemontcg.io/base2/50_hires.png",
+  "market": 10.88,
+  "tier": "Rare"
+ },
+ {
+  "id": "base2-45",
+  "name": "Rhydon",
+  "set": "Jungle",
+  "number": "45/64",
+  "rarity": "Uncommon",
+  "hp": "100",
+  "types": [
+   "Fighting"
+  ],
+  "artist": "Kagemaru Himeno",
+  "year": "1999",
+  "image": "https://images.pokemontcg.io/base2/45_hires.png",
+  "market": 11.54,
+  "tier": "Rare"
+ },
+ {
+  "id": "swsh7-18",
+  "name": "Flareon VMAX",
+  "set": "Evolving Skies",
+  "number": "18/203",
+  "rarity": "Rare Holo VMAX",
+  "hp": "320",
+  "types": [
+   "Fire"
+  ],
+  "artist": "5ban Graphics",
+  "year": "2021",
+  "image": "https://images.pokemontcg.io/swsh7/18_hires.png",
+  "market": 12.54,
+  "tier": "Rare"
+ },
+ {
+  "id": "base2-35",
+  "name": "Exeggutor",
+  "set": "Jungle",
+  "number": "35/64",
+  "rarity": "Uncommon",
+  "hp": "80",
+  "types": [
+   "Grass"
+  ],
+  "artist": "Kagemaru Himeno",
+  "year": "1999",
+  "image": "https://images.pokemontcg.io/base2/35_hires.png",
+  "market": 8.16,
+  "tier": "Rare"
+ },
+ {
+  "id": "base2-42",
+  "name": "Persian",
+  "set": "Jungle",
+  "number": "42/64",
+  "rarity": "Uncommon",
+  "hp": "70",
+  "types": [
+   "Colorless"
+  ],
+  "artist": "Kagemaru Himeno",
+  "year": "1999",
+  "image": "https://images.pokemontcg.io/base2/42_hires.png",
+  "market": 10.85,
+  "tier": "Rare"
+ },
+ {
+  "id": "base1-21",
+  "name": "Electrode",
+  "set": "Base",
+  "number": "21/102",
+  "rarity": "Rare",
+  "hp": "80",
+  "types": [
+   "Lightning"
+  ],
+  "artist": "Keiji Kinebuchi",
+  "year": "1999",
+  "image": "https://images.pokemontcg.io/base1/21_hires.png",
+  "market": 8.77,
+  "tier": "Rare"
+ },
+ {
+  "id": "base2-47",
+  "name": "Tauros",
+  "set": "Jungle",
+  "number": "47/64",
+  "rarity": "Uncommon",
+  "hp": "60",
+  "types": [
+   "Colorless"
+  ],
+  "artist": "Kagemaru Himeno",
+  "year": "1999",
+  "image": "https://images.pokemontcg.io/base2/47_hires.png",
+  "market": 6.7,
+  "tier": "Rare"
+ },
+ {
+  "id": "swsh7-51",
+  "name": "Jolteon VMAX",
+  "set": "Evolving Skies",
+  "number": "51/203",
+  "rarity": "Rare Holo VMAX",
+  "hp": "300",
+  "types": [
+   "Lightning"
+  ],
+  "artist": "5ban Graphics",
+  "year": "2021",
+  "image": "https://images.pokemontcg.io/swsh7/51_hires.png",
+  "market": 11.93,
+  "tier": "Rare"
+ },
+ {
+  "id": "base1-9",
+  "name": "Magneton",
+  "set": "Base",
+  "number": "9/102",
+  "rarity": "Rare Holo",
+  "hp": "60",
+  "types": [
+   "Lightning"
+  ],
+  "artist": "Keiji Kinebuchi",
+  "year": "1999",
+  "image": "https://images.pokemontcg.io/base1/9_hires.png",
+  "market": 34.97,
+  "tier": "Ultra Rare"
+ },
+ {
+  "id": "base1-10",
+  "name": "Mewtwo",
+  "set": "Base",
+  "number": "10/102",
+  "rarity": "Rare Holo",
+  "hp": "60",
+  "types": [
+   "Psychic"
+  ],
+  "artist": "Ken Sugimori",
+  "year": "1999",
+  "image": "https://images.pokemontcg.io/base1/10_hires.png",
+  "market": 69.52,
+  "tier": "Ultra Rare"
+ },
+ {
+  "id": "base1-13",
+  "name": "Poliwrath",
+  "set": "Base",
+  "number": "13/102",
+  "rarity": "Rare Holo",
+  "hp": "90",
+  "types": [
+   "Water"
+  ],
+  "artist": "Ken Sugimori",
+  "year": "1999",
+  "image": "https://images.pokemontcg.io/base1/13_hires.png",
+  "market": 39.34,
+  "tier": "Ultra Rare"
+ },
+ {
+  "id": "base2-26",
+  "name": "Scyther",
+  "set": "Jungle",
+  "number": "26/64",
+  "rarity": "Rare",
+  "hp": "70",
+  "types": [
+   "Grass"
+  ],
+  "artist": "Ken Sugimori",
+  "year": "1999",
+  "image": "https://images.pokemontcg.io/base2/26_hires.png",
+  "market": 30.87,
+  "tier": "Ultra Rare"
+ },
+ {
+  "id": "base2-18",
+  "name": "Electrode",
+  "set": "Jungle",
+  "number": "18/64",
+  "rarity": "Rare",
+  "hp": "90",
+  "types": [
+   "Lightning"
+  ],
+  "artist": "Mitsuhiro Arita",
+  "year": "1999",
+  "image": "https://images.pokemontcg.io/base2/18_hires.png",
+  "market": 50.59,
+  "tier": "Ultra Rare"
+ },
+ {
+  "id": "base2-10",
+  "name": "Scyther",
+  "set": "Jungle",
+  "number": "10/64",
+  "rarity": "Rare Holo",
+  "hp": "70",
+  "types": [
+   "Grass"
+  ],
+  "artist": "Ken Sugimori",
+  "year": "1999",
+  "image": "https://images.pokemontcg.io/base2/10_hires.png",
+  "market": 143.26,
+  "tier": "Ultra Rare"
+ },
+ {
+  "id": "base1-5",
+  "name": "Clefairy",
+  "set": "Base",
+  "number": "5/102",
+  "rarity": "Rare Holo",
+  "hp": "40",
+  "types": [
+   "Colorless"
+  ],
+  "artist": "Ken Sugimori",
+  "year": "1999",
+  "image": "https://images.pokemontcg.io/base1/5_hires.png",
+  "market": 46.67,
+  "tier": "Ultra Rare"
+ },
+ {
+  "id": "base2-6",
+  "name": "Mr. Mime",
+  "set": "Jungle",
+  "number": "6/64",
+  "rarity": "Rare Holo",
+  "hp": "40",
+  "types": [
+   "Psychic"
+  ],
+  "artist": "Ken Sugimori",
+  "year": "1999",
+  "image": "https://images.pokemontcg.io/base2/6_hires.png",
+  "market": 128.45,
+  "tier": "Ultra Rare"
+ },
+ {
+  "id": "base2-2",
+  "name": "Electrode",
+  "set": "Jungle",
+  "number": "2/64",
+  "rarity": "Rare Holo",
+  "hp": "90",
+  "types": [
+   "Lightning"
+  ],
+  "artist": "Mitsuhiro Arita",
+  "year": "1999",
+  "image": "https://images.pokemontcg.io/base2/2_hires.png",
+  "market": 60.02,
+  "tier": "Ultra Rare"
+ },
+ {
+  "id": "base1-11",
+  "name": "Nidoking",
+  "set": "Base",
+  "number": "11/102",
+  "rarity": "Rare Holo",
+  "hp": "90",
+  "types": [
+   "Grass"
+  ],
+  "artist": "Ken Sugimori",
+  "year": "1999",
+  "image": "https://images.pokemontcg.io/base1/11_hires.png",
+  "market": 37.69,
+  "tier": "Ultra Rare"
+ },
+ {
+  "id": "base2-14",
+  "name": "Victreebel",
+  "set": "Jungle",
+  "number": "14/64",
+  "rarity": "Rare Holo",
+  "hp": "80",
+  "types": [
+   "Grass"
+  ],
+  "artist": "Ken Sugimori",
+  "year": "1999",
+  "image": "https://images.pokemontcg.io/base2/14_hires.png",
+  "market": 121.65,
+  "tier": "Ultra Rare"
+ },
+ {
+  "id": "base2-9",
+  "name": "Pinsir",
+  "set": "Jungle",
+  "number": "9/64",
+  "rarity": "Rare Holo",
+  "hp": "60",
+  "types": [
+   "Grass"
+  ],
+  "artist": "Kagemaru Himeno",
+  "year": "1999",
+  "image": "https://images.pokemontcg.io/base2/9_hires.png",
+  "market": 86.02,
+  "tier": "Ultra Rare"
+ },
+ {
+  "id": "base1-4",
+  "name": "Charizard",
+  "set": "Base",
+  "number": "4/102",
+  "rarity": "Rare Holo",
+  "hp": "120",
+  "types": [
+   "Fire"
+  ],
+  "artist": "Mitsuhiro Arita",
+  "year": "1999",
+  "image": "https://images.pokemontcg.io/base1/4_hires.png",
+  "market": 855.52,
+  "tier": "Grail"
+ },
+ {
+  "id": "base1-15",
+  "name": "Venusaur",
+  "set": "Base",
+  "number": "15/102",
+  "rarity": "Rare Holo",
+  "hp": "100",
+  "types": [
+   "Grass"
+  ],
+  "artist": "Mitsuhiro Arita",
+  "year": "1999",
+  "image": "https://images.pokemontcg.io/base1/15_hires.png",
+  "market": 184.41,
+  "tier": "Grail"
+ },
+ {
+  "id": "base2-3",
+  "name": "Flareon",
+  "set": "Jungle",
+  "number": "3/64",
+  "rarity": "Rare Holo",
+  "hp": "70",
+  "types": [
+   "Fire"
+  ],
+  "artist": "Kagemaru Himeno",
+  "year": "1999",
+  "image": "https://images.pokemontcg.io/base2/3_hires.png",
+  "market": 155.2,
+  "tier": "Grail"
+ },
+ {
+  "id": "base2-4",
+  "name": "Jolteon",
+  "set": "Jungle",
+  "number": "4/64",
+  "rarity": "Rare Holo",
+  "hp": "70",
+  "types": [
+   "Lightning"
+  ],
+  "artist": "Kagemaru Himeno",
+  "year": "1999",
+  "image": "https://images.pokemontcg.io/base2/4_hires.png",
+  "market": 251.53,
+  "tier": "Grail"
+ },
+ {
+  "id": "base1-2",
+  "name": "Blastoise",
+  "set": "Base",
+  "number": "2/102",
+  "rarity": "Rare Holo",
+  "hp": "100",
+  "types": [
+   "Water"
+  ],
+  "artist": "Ken Sugimori",
+  "year": "1999",
+  "image": "https://images.pokemontcg.io/base1/2_hires.png",
+  "market": 225.41,
+  "tier": "Grail"
+ },
+ {
+  "id": "base2-8",
+  "name": "Pidgeot",
+  "set": "Jungle",
+  "number": "8/64",
+  "rarity": "Rare Holo",
+  "hp": "80",
+  "types": [
+   "Colorless"
+  ],
+  "artist": "Kagemaru Himeno",
+  "year": "1999",
+  "image": "https://images.pokemontcg.io/base2/8_hires.png",
+  "market": 155.7,
+  "tier": "Grail"
+ },
+ {
+  "id": "base2-11",
+  "name": "Snorlax",
+  "set": "Jungle",
+  "number": "11/64",
+  "rarity": "Rare Holo",
+  "hp": "90",
+  "types": [
+   "Colorless"
+  ],
+  "artist": "Ken Sugimori",
+  "year": "1999",
+  "image": "https://images.pokemontcg.io/base2/11_hires.png",
+  "market": 342.03,
+  "tier": "Grail"
+ }
+]

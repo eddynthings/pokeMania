@@ -1,0 +1,231 @@
+@import "tailwindcss";
+
+/* ===========================================================================
+   Mystery Arcade theme
+   Pokemon Center materials (clean light surfaces, soft radii, one warm accent)
+   floating over a neon back-alley stage.
+   =========================================================================== */
+
+@theme {
+  --font-sans: var(--font-outfit), ui-sans-serif, system-ui, sans-serif;
+
+  /* Surfaces. Warm off-white, never pure white on white. */
+  --color-canvas: #f4f6f8;
+  --color-surface: #ffffff;
+  --color-surface-2: #fbfcfd;
+  --color-sunk: #eef1f5;
+
+  /* Ink. Off-black, never #000. */
+  --color-ink: #1b1f27;
+  --color-ink-soft: #5b6675;
+  --color-ink-faint: #98a2b1;
+
+  /* Single accent: Pokeball red, desaturated to sit next to neutrals. */
+  --color-accent: #d94f45;
+  --color-accent-deep: #b23b33;
+  --color-accent-wash: #fdf0ef;
+  --color-accent-line: #f3cbc7;
+
+  /* Tier encoding. Functional data colors, deliberately muted. */
+  --color-t-common: #8a94a6;
+  --color-t-uncommon: #4f9d69;
+  --color-t-rare: #3d7ea6;
+  --color-t-ultra: #c2703f;
+  --color-t-grail: #c9a227;
+
+  --color-hair: rgba(20, 28, 42, 0.09);
+  --color-hair-strong: rgba(20, 28, 42, 0.16);
+
+  --color-good: #2f6b45;
+  --color-good-wash: #eef7f1;
+
+  --radius-card: 22px;
+  --radius-panel: 32px;
+  --radius-modal: 40px;
+
+  --shadow-lift1: 0 1px 2px rgba(20, 28, 42, 0.05);
+  --shadow-lift2: 0 10px 24px -12px rgba(20, 28, 42, 0.16);
+  --shadow-lift3: 0 26px 60px -24px rgba(20, 28, 42, 0.26);
+
+  --ease-out-soft: cubic-bezier(0.16, 1, 0.3, 1);
+
+  --animate-rise: rise 0.5s cubic-bezier(0.16, 1, 0.3, 1) both;
+  --animate-popin: popin 0.34s cubic-bezier(0.16, 1, 0.3, 1) both;
+  --animate-float-soft: float-soft 6.5s ease-in-out infinite;
+  --animate-breathe: breathe 1.5s ease-in-out infinite;
+  --animate-shimmer: shimmer 3.2s ease-in-out infinite;
+  --animate-ballspin: ballspin 1.1s linear infinite;
+}
+
+@keyframes rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+@keyframes popin { from { opacity: 0; transform: scale(.94) translateY(10px); } to { opacity: 1; transform: none; } }
+@keyframes float-soft { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-7px); } }
+@keyframes breathe { 0%,100% { opacity: .55; transform: scale(1); } 50% { opacity: 1; transform: scale(1.18); } }
+@keyframes shimmer { 0% { background-position: -160% 0; } 100% { background-position: 260% 0; } }
+@keyframes ballspin { to { transform: rotate(360deg); } }
+
+/* --- pack reveal sequence ------------------------------------------------ */
+@keyframes spin-y { to { transform: rotateY(360deg); } }
+@keyframes chrome-sweep { to { background-position: 300% 0; } }
+/*
+ * Timed linearly on purpose. An expo ease front-loads so hard that the flash
+ * is over in ~100ms and only a faint ring is left, so the shape lives in the
+ * keyframe stops instead.
+ */
+@keyframes burst-out {
+  0%   { opacity: 0;   transform: scale(0.18); }
+  14%  { opacity: 1;   transform: scale(0.62); }
+  42%  { opacity: 1;   transform: scale(1.35); }
+  100% { opacity: 0;   transform: scale(2.9); }
+}
+@keyframes ray-turn {
+  0%   { transform: rotate(0deg) scale(0.45); }
+  100% { transform: rotate(72deg) scale(2.6); }
+}
+@keyframes ray-fade {
+  0%   { opacity: 0; }
+  16%  { opacity: 1; }
+  60%  { opacity: 0.75; }
+  100% { opacity: 0; }
+}
+@keyframes whiteout {
+  0%   { opacity: 0; }
+  26%  { opacity: 0.88; }
+  55%  { opacity: 0.7; }
+  100% { opacity: 0; }
+}
+@keyframes card-land {
+  0%   { opacity: 0; transform: scale(0.72) rotateY(90deg); filter: brightness(3); }
+  55%  { opacity: 1; }
+  100% { opacity: 1; transform: none; filter: brightness(1); }
+}
+
+@layer base {
+  html, body {
+    margin: 0;
+    background: var(--color-canvas);
+    color: var(--color-ink);
+    -webkit-font-smoothing: antialiased;
+    overscroll-behavior: none;
+  }
+  button { cursor: pointer; }
+  button:disabled { cursor: not-allowed; }
+  :focus-visible { outline: 2.5px solid var(--color-accent); outline-offset: 2px; border-radius: 6px; }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: .01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: .01ms !important;
+    }
+  }
+}
+
+@layer components {
+  /*
+   * Reserved for things utilities genuinely cannot express: multi-stop scrims,
+   * mask gradients, and the perspective scale driven by a data attribute.
+   */
+
+  /* Alley stage scrim: darkens left for the copy, lifts the corridor. */
+  .alley-scrim::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background:
+      linear-gradient(0deg, rgba(12,16,24,0.72) 0%, rgba(12,16,24,0.22) 26%, transparent 46%),
+      radial-gradient(120% 70% at 50% 118%, rgba(12,16,24,0.55), transparent 62%);
+  }
+
+  /*
+   * Wet-asphalt reflection. The inner image is flipped so its base sits at the
+   * top of the box, then the wrapper clips it, so the reflection costs ~50px of
+   * layout instead of doubling the sprite height.
+   */
+  .reflection-clip {
+    height: clamp(24px, 4.6vh, 54px);
+    -webkit-mask-image: linear-gradient(to bottom, rgba(0,0,0,.6), transparent 88%);
+    mask-image: linear-gradient(to bottom, rgba(0,0,0,.6), transparent 88%);
+  }
+
+  /* Corridor perspective: the nearest cabinet reads largest. */
+  .depth-0 { --depth-scale: 1; }
+  .depth-1 { --depth-scale: 0.93; }
+  .depth-2 { --depth-scale: 0.87; }
+  .depth-scaled { transform: scale(var(--depth-scale, 1)); transform-origin: bottom center; }
+
+  .cabinet-h { height: clamp(168px, 36vh, 340px); width: auto; }
+
+  /* Holo sweep on a big pull. */
+  .holo-sweep::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(115deg, transparent 36%, rgba(255,255,255,0.5) 50%, transparent 64%);
+    background-size: 220% 100%;
+    animation: var(--animate-shimmer);
+  }
+
+  /* Staggered entrance for lists and grids. */
+  .stagger > * {
+    animation: rise 0.5s cubic-bezier(0.16, 1, 0.3, 1) both;
+    animation-delay: calc(var(--i, 0) * 70ms);
+  }
+
+  /*
+   * The pack: a chrome foil rectangle spinning on its vertical axis. Speed and
+   * brightness are driven by CSS variables so the phase machine in React can
+   * accelerate it without swapping animations mid-flight.
+   */
+  .pack-spin {
+    animation: spin-y var(--spin-dur, 900ms) linear infinite;
+    transform-style: preserve-3d;
+    will-change: transform;
+  }
+  .pack-face {
+    background:
+      linear-gradient(
+        100deg,
+        #6b7480 0%, #c9d2dc 12%, #ffffff 20%, #e6edf5 26%,
+        #9aa5b3 38%, #ffffff 50%, #b9c4d1 62%, #6f7885 74%,
+        #ffffff 86%, #8b95a3 100%
+      );
+    background-size: 300% 100%;
+    animation: chrome-sweep var(--sweep-dur, 1.6s) linear infinite;
+    filter: brightness(var(--pack-bright, 1)) contrast(1.05);
+    box-shadow:
+      0 0 var(--pack-glow, 30px) rgba(255, 255, 255, var(--pack-glow-a, 0.35)),
+      inset 0 1px 0 rgba(255, 255, 255, 0.9),
+      inset 0 -14px 30px rgba(20, 28, 42, 0.28);
+    transition: filter 220ms linear, box-shadow 220ms linear;
+  }
+  .burst-core { animation: burst-out 520ms linear forwards; }
+  .burst-rays {
+    background: conic-gradient(
+      from 0deg,
+      transparent 0deg, rgba(255,255,255,0.85) 3deg, transparent 7deg,
+      transparent 20deg, rgba(255,255,255,0.7) 23deg, transparent 27deg,
+      transparent 45deg, rgba(255,255,255,0.8) 48deg, transparent 52deg,
+      transparent 70deg, rgba(255,255,255,0.6) 73deg, transparent 77deg,
+      transparent 95deg, rgba(255,255,255,0.75) 98deg, transparent 102deg,
+      transparent 130deg, rgba(255,255,255,0.7) 133deg, transparent 137deg,
+      transparent 160deg, rgba(255,255,255,0.8) 163deg, transparent 167deg,
+      transparent 200deg, rgba(255,255,255,0.65) 203deg, transparent 207deg,
+      transparent 240deg, rgba(255,255,255,0.8) 243deg, transparent 247deg,
+      transparent 280deg, rgba(255,255,255,0.7) 283deg, transparent 287deg,
+      transparent 320deg, rgba(255,255,255,0.75) 323deg, transparent 327deg,
+      transparent 360deg
+    );
+    animation: ray-turn 620ms linear forwards,
+               ray-fade 620ms linear forwards;
+  }
+  .whiteout-veil { animation: whiteout 560ms linear forwards; }
+  .card-land { animation: card-land 620ms cubic-bezier(0.16, 1, 0.3, 1) both; }
+
+  .skel {
+    background: linear-gradient(90deg, var(--color-sunk) 25%, #e3e8ee 37%, var(--color-sunk) 63%);
+    background-size: 260% 100%;
+    animation: shimmer 1.5s linear infinite;
+  }
+}
