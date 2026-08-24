@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Outfit } from "next/font/google";
 import "./globals.css";
 import { GameProvider } from "@/lib/store";
+import { CurrencyProvider } from "@/components/CurrencyContext";
 
 /** Outfit: geometric, rounded, friendly. Reads Pokemon Center, not corporate SaaS. */
 const outfit = Outfit({
@@ -25,7 +26,9 @@ export default function RootLayout({
   return (
     <html lang="en" className={outfit.variable}>
       <body>
-        <GameProvider>{children}</GameProvider>
+        <CurrencyProvider>
+          <GameProvider>{children}</GameProvider>
+        </CurrencyProvider>
       </body>
     </html>
   );

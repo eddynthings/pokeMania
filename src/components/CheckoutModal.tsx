@@ -4,7 +4,8 @@ import { useState } from "react";
 import { ArrowLeft, Flask } from "@phosphor-icons/react";
 import type { CreditPack } from "@/lib/store";
 import { fmtUsd } from "@/lib/shipping";
-import { PokeBall, CreditToken } from "./Icons";
+import { PokeBall } from "./Icons";
+import { CurrencyIcon, useCurrency } from "./CurrencyContext";
 import { Button, SummaryRow } from "./ui";
 
 export default function CheckoutModal({
@@ -17,6 +18,7 @@ export default function CheckoutModal({
   onComplete: (pack: CreditPack) => void;
 }) {
   const [working, setWorking] = useState(false);
+  const { currency } = useCurrency();
   const tax = 0;
   const total = pack.priceUsd + tax;
 
@@ -44,10 +46,10 @@ export default function CheckoutModal({
 
         <SummaryRow label={pack.label} value={fmtUsd(pack.priceUsd)} />
         <SummaryRow
-          label="Credits added"
+          label={`${currency.plural} added`}
           value={
             <span className="inline-flex items-center gap-1.5">
-              <CreditToken size={15} />
+              <CurrencyIcon size={15} />
               {pack.credits}
             </span>
           }
@@ -60,9 +62,9 @@ export default function CheckoutModal({
             <Flask size={14} weight="fill" className="mr-1.5 inline align-[-2px]" />
             Test mode.
           </strong>{" "}
-          No payment provider is connected. This drops {pack.credits} credit
-          {pack.credits > 1 ? "s" : ""} straight into your account so the game
-          loop can be exercised.
+          No payment provider is connected. This drops {pack.credits}{" "}
+          {pack.credits === 1 ? currency.singular : currency.plural} straight into your account
+          so the game loop can be exercised.
         </div>
 
         <div className="mt-5.5 flex gap-2.5">

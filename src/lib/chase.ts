@@ -260,8 +260,19 @@ export async function contributeToFund(
   const c = await getChase(machineId);
   if (!isAccruing(c)) return 0;
   const sharePct = c?.fundSharePct ?? 10;
-  const take = Math.round(spinRevenueUsd * (sharePct / 100) * 100) / 100;
+  let take = Math.round(spinRevenueUsd * (sharePct / 100) * 100) / 100;
   if (take <= 0) return 0;
+
+  // Never overfill. Once the jar covers the goal, the slice stays in the
+  // rolling pool instead. Carrying the excess forward pre-funded the next chase
+  // and made it drop the moment it was chosen.
+  const target = c ? fundTarget(c) : 0;
+  if (target > 0) {
+    const room = Math.max(0, target - ((c?.fundUsd ?? 0) + (c?.seedUsd ?? 0)));
+    if (room <= 0) return 0;
+    take = Math.min(take, Math.round(room * 100) / 100);
+    if (take <= 0) return 0;
+  }
   const db = await getDb();
   // Upsert: auto churn runs before a merchant has ever opened the panel.
   await db.query(
@@ -530,8 +541,10 @@ export async function affordableChase(
     if (periodElapsed(c) * 100 < c.minAgePct) return null;
     const card = pool.find((p) => p.id === c.cardId && p.quantity > 0);
     if (!card) return null;
-    // Live market value, not the figure stored when it was scheduled.
-    const cost = card.priceUsd * coverage;
+    // Goal is locked to the value recorded when the card was chosen. Pricing it
+    // live meant a card appreciating faster than the jar filled would walk its
+    // own target away and sit on the board unwinnable.
+    const cost = (c.cardValue ?? card.priceUsd) * coverage;
     return jar >= cost ? { card, mode: "manual", costUsd: cost } : null;
   }
 
@@ -541,6 +554,6 @@ export async function affordableChase(
   if (!target?.cardId) return null;
   const card = pool.find((p) => p.id === target.cardId && p.quantity > 0);
   if (!card) return null;
-  const cost = card.priceUsd * coverage;
+  const cost = (target.cardValue ?? card.priceUsd) * coverage;
   return jar >= cost ? { card, mode: "auto", costUsd: cost } : null;
 }

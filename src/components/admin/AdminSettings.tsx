@@ -18,6 +18,7 @@ import MachinesPanel from "./MachinesPanel";
 import MatrixPanel from "./MatrixPanel";
 import BlacklistPanel from "./BlacklistPanel";
 import ChasePanel from "./ChasePanel";
+import CreditsPanel from "./CreditsPanel";
 import GuidePanel from "./GuidePanel";
 import Recommendations from "./Recommendations";
 import PoolsPanel from "./PoolsPanel";
@@ -124,6 +125,8 @@ export default function AdminSettings() {
           if (k === "colours") merged.colours = next.colours;
           if (k === "reveal") merged.reveal = next.reveal;
           if (k === "pools") merged.pools = next.pools;
+          if (k === "currency") merged.currency = next.currency;
+          if (k === "packs") merged.packs = next.packs;
         }
         return merged;
       });
@@ -174,6 +177,9 @@ export default function AdminSettings() {
     colours: JSON.stringify(draft.colours) !== JSON.stringify(saved.colours),
     reveal: JSON.stringify(draft.reveal) !== JSON.stringify(saved.reveal),
     pools: JSON.stringify(draft.pools) !== JSON.stringify(saved.pools),
+    credits:
+      JSON.stringify([draft.currency, draft.packs]) !==
+      JSON.stringify([saved.currency, saved.packs]),
   };
 
   const bumpReco = () => setRecoKey((n) => n + 1);
@@ -182,6 +188,21 @@ export default function AdminSettings() {
     switch (active) {
       case "guide":
         return <GuidePanel />;
+      case "credits":
+        return (
+          <CreditsPanel
+            currency={draft.currency}
+            packs={draft.packs}
+            onChange={({ currency, packs }) => setDraft({ ...draft, currency, packs })}
+            onSave={() =>
+              saveSection({ currency: draft.currency, packs: draft.packs }, [
+                "currency",
+                "packs",
+              ])
+            }
+            dirty={Boolean(dirty.credits)}
+          />
+        );
       case "machines":
         return (
           <MachinesPanel

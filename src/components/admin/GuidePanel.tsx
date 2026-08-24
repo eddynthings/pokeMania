@@ -42,9 +42,10 @@ const TOPICS: Topic[] = [
           spin wins something. The gamble is which card, never whether.
         </P>
         <P>
-          Credits are <B>$4.99 for one</B>, <B>$8.99 for two</B>, or <B>$19.98 for five</B>. At
-          the five pack that is about <B>$4.00 a spin</B>, and almost every rule below is
-          measured against that figure.
+          You set the prices and the name. Out of the box a credit is <B>$4.99</B> alone or{" "}
+          <B>$19.98 for five</B>, which works out at about <B>$4.00 a spin</B>. Your cheapest
+          per spin price is the figure every rule below is measured against, so changing it
+          changes the whole economy. The Credits page shows the current number.
         </P>
         <P>
           After the reveal the card is theirs. It goes into their shipping vault and they choose
@@ -66,13 +67,38 @@ const TOPICS: Topic[] = [
         <P>
           This matters because your storefront is still selling the same cards. If a shopper buys
           the card a fraction of a second before the machine claims it, the machine loses the
-          race, quietly picks a different card, and the animation simply keeps spinning until it
-          has one. The player sees a slightly longer spin and nothing else. They are never shown
-          an error, and you never sell the same copy twice.
+          race, quietly picks a different card, and the animation keeps spinning until it has
+          one. The player sees a slightly longer spin and nothing else. They are never shown an
+          error, and you never sell the same copy twice.
         </P>
         <P>
           If a player closes the tab mid spin, the reservation expires on its own and the card
           goes back on sale. Nothing stays stuck.
+        </P>
+      </>
+    ),
+  },
+  {
+    id: "denomination",
+    q: "Every figure here is market value, not what you paid",
+    body: (
+      <>
+        <P>
+          Read this one before the rest, because it changes how every other number lands.
+        </P>
+        <P>
+          The app knows what a card is worth on the market. It does not know what you paid for
+          it. Coverage, the ladder, the bulk band and the chase goal are all measured against{" "}
+          <B>market value</B>.
+        </P>
+        <Eg>
+          If you buy bulk at 30 cents on the dollar, a rule demanding ten times market value is
+          really demanding about thirty times your cost, and you are being far more cautious than
+          you need to be. If you buy near retail, the same rule is thinner than it looks.
+        </Eg>
+        <P>
+          Nothing here adjusts for that. If your buy price is well under market, consider running
+          lower coverage than the default rather than assuming the defaults suit your buying.
         </P>
       </>
     ),
@@ -85,24 +111,51 @@ const TOPICS: Topic[] = [
         <P>
           Money counts as revenue when a credit is <B>spent</B>, not when it is bought. Unsold
           credits are a promise you still owe a card against, so they cannot unlock better
-          prizes. Somebody loading a large pack does not move the numbers until they play.
+          prizes. Somebody loading a large bundle does not move the numbers until they play.
         </P>
         <P>
           Revenue from the last <B>60 minutes</B> forms a pool, and that pool sets the most
           valuable card the machines may hand out right now. Releasing a good card takes money
-          back out of the pool, so the ceiling drops again immediately afterwards and has to be
-          re-earned.
+          back out of the pool, so the ceiling drops again immediately and has to be re-earned.
+        </P>
+        <P>
+          The pool is <B>shared across every machine</B>, not held per machine. Adding machines
+          does not split it. A busy machine does lift the ceiling for a quiet one, and the first
+          player after a rush is the one most likely to catch a high ceiling.
         </P>
         <Eg>
-          Coverage is <B>10x</B>. The shop must have taken in ten times a card&apos;s value
-          before that card can go out, which is the same as keeping at least <B>90% margin</B>.
-          The margin figure is worked out from coverage rather than set separately, so the two
-          can never disagree.
+          Coverage is <B>10x</B>. A card drawn against the pool needs ten times its value banked
+          first, so within that band you keep at least 90 percent. That is not your overall
+          margin, see the next section.
         </Eg>
         <P>
           When the pool is empty the game does not stop. Cheap cards keep flowing exactly as
           normal, and the pool refills with every spin. An empty pool only means the good cards
           are out of reach for the moment.
+        </P>
+      </>
+    ),
+  },
+  {
+    id: "margin",
+    q: "What your actual margin is",
+    body: (
+      <>
+        <P>
+          Coverage protects the good cards. It does not protect the cheap ones, because bulk is
+          exempt from it and flows whatever the pool is doing. Since bulk is the overwhelming
+          majority of spins, your real margin is set mostly by bulk, not by coverage.
+        </P>
+        <Eg>
+          At the shipped defaults, roughly 96 percent of spins return bulk averaging well under a
+          dollar, and 4 percent return something better. Expected payout works out around{" "}
+          <B>$1.79</B> against <B>$4.00</B> of revenue, which is about <B>55 percent</B> margin.
+          Not the 90 percent that coverage alone implies.
+        </Eg>
+        <P>
+          The panel above the matrix controls calculates this against your real stock and shows
+          it as Expected margin. That number is the one to watch. Coverage is a limit on a
+          category, not a promise about the business.
         </P>
       </>
     ),
@@ -122,13 +175,13 @@ const TOPICS: Topic[] = [
         <P>
           The table is a limit, not a promise. Coverage still has to be satisfied on top of it,
           and coverage is usually the tighter of the two early on. From a standing start with no
-          revenue at all, the real ceiling is the <B>$2</B> bulk band, whatever the first rung
-          of the table says.
+          revenue at all, the real ceiling is the <B>$2</B> bulk band, whatever the first rung of
+          the table says.
         </P>
         <P>
           Once the table would allow more than <B>$50</B>, it stops being consulted and coverage
-          decides alone. That is deliberate. Two rules running side by side can disagree with
-          each other and leave you guessing which one is in charge, and one rule cannot.
+          decides alone. That is deliberate. Two rules running side by side can disagree and
+          leave you guessing which is in charge, and one rule cannot.
         </P>
       </>
     ),
@@ -140,18 +193,40 @@ const TOPICS: Topic[] = [
       <>
         <P>
           Being able to afford a card is not the same as offering one. Only <B>4%</B> of spins
-          even reach above the cheap band. The other 96% return bulk, which is the entire point:
-          the game is a way of selling bulk at far more than the cards are individually worth,
-          and the occasional good pull is what keeps people opening packs.
+          even reach above the cheap band. The other 96 percent return bulk, which is the entire
+          point: the game sells bulk at far more than the cards are individually worth, and the
+          occasional good pull is what keeps people opening packs.
         </P>
         <P>
           The player still wins every time, so a bulk spin does not feel like a loss. It feels
           like the one before the good one.
         </P>
         <P>
-          This percentage is the single most dangerous setting in the app. Raising it multiplies
-          what you give away on every spin, so the settings page refuses to save a value that
-          would put you underwater, and tells you the highest number that still works.
+          This is the single most dangerous setting in the app. Raising it multiplies what you
+          give away on every spin, so the settings page refuses to save a value that would put
+          you underwater and tells you the highest number that still works.
+        </P>
+      </>
+    ),
+  },
+  {
+    id: "bulk",
+    q: "Bulk is your real constraint",
+    body: (
+      <>
+        <P>
+          Ninety six percent of spins consume cheap stock, so bulk drains far faster than
+          anything else. It is the thing most likely to break the game, and it breaks quietly.
+        </P>
+        <P>
+          If bulk runs out, spins have to reach into more expensive stock to find something to
+          give, and your margin collapses without any setting having changed. The Blacklist and
+          Release matrix pages both warn when the cheap band is thin, with a rough unit count to
+          restock against.
+        </P>
+        <P>
+          Treat that warning as an inventory order, not a suggestion. Watch it before a
+          promotion, not after.
         </P>
       </>
     ),
@@ -163,26 +238,26 @@ const TOPICS: Topic[] = [
       <>
         <P>
           The chase card is the headline prize shown at the top of a machine. It has its own
-          savings jar, kept completely separate from the hourly pool.
+          savings jar, kept completely separate from the hourly pool and held <B>per machine</B>.
         </P>
         <P>
-          <B>10%</B> of every spin on that machine goes into the jar. That slice is carved out
-          rather than counted twice, so the same dollar never backs both an ordinary rare and
-          the chase. Unlike the hourly pool, the jar never expires. It fills until it holds{" "}
-          <B>double</B> the card&apos;s current market value, and only then can the card drop.
+          <B>10%</B> of every spin on that machine goes into its jar. That slice is carved out
+          rather than counted twice, so the same dollar never backs both an ordinary rare and the
+          chase. Unlike the hourly pool the jar never expires, and it stops collecting once the
+          goal is met so it cannot overfill.
         </P>
         <Eg>
-          A $200 chase card needs <B>$400</B> in the jar. Releasing it spends that $400, so the
-          next chase has to be earned from scratch.
+          A $200 chase card needs <B>$400</B>, double its market value at the moment you chose
+          it. The goal is fixed then and does not move if the card&apos;s price changes later.
+          Releasing it spends the jar, so the next chase starts from zero.
         </Eg>
         <P>
           Double is the default because it means you can replace the card twice over before it
-          leaves the building. Raise it if you want a wider margin, at the cost of a longer wait.
+          leaves the building. Raise it for a wider margin at the cost of a longer wait.
         </P>
         <P>
           Because the jar does not decay, a slow week is not wasted. It simply takes longer, and
-          the card stays on the board the whole time doing its job of giving people a reason to
-          keep playing.
+          the card stays on the board doing its job of giving people a reason to keep playing.
         </P>
       </>
     ),
@@ -193,16 +268,15 @@ const TOPICS: Topic[] = [
     body: (
       <>
         <P>
-          The machine picks one for you and keeps the game running day and night. It chooses
-          from your stock, skips anything blacklisted, and puts that card on the board as the
-          goal to play towards.
+          The machine picks one for you and keeps the game running day and night. It chooses from
+          your stock, skips anything blacklisted, and puts that card on the board as the goal.
         </P>
         <P>Three things shape the choice:</P>
         <P>
           <B>A ceiling.</B> The featured card is capped at half of recent revenue, so a quiet
           hour cannot put your best card on the board. On a cold start the ceiling assumes a{" "}
-          <B>$500</B> goal, so a brand new machine still shows something worth chasing instead of
-          an empty banner.
+          <B>$500 revenue</B> figure, which at half means a card up to about <B>$250</B>. That is
+          a $250 card, not a $500 one.
         </P>
         <P>
           <B>How many you hold.</B> Cards you have several of are more likely to be featured,
@@ -214,13 +288,9 @@ const TOPICS: Topic[] = [
         </P>
         <P>
           The chosen card stays put until the jar pays for it. It is not swapped every spin and
-          it does not disappear during a slow night. Only one copy is set aside, so if you hold
-          seven of that card the other six can still be won normally.
-        </P>
-        <P>
-          When it is finally won, the jar empties and a fresh card is chosen straight away, so
-          there is always something on the board. Switch this off and the machines simply run
-          without a headline prize.
+          it does not disappear during a slow night. When it is finally won the jar empties and a
+          fresh card is chosen straight away, so there is always something on the board. Switch
+          this off and the machines run without a headline prize.
         </P>
       </>
     ),
@@ -232,14 +302,17 @@ const TOPICS: Topic[] = [
       <>
         <P>
           Turn it on, pick the machine, choose day, week or month, and search your stock for the
-          card. It is then held out of ordinary pulls so it cannot fall out by accident, and it
-          funds itself from the same jar.
+          card. It funds itself from the same jar as an automatic pick.
         </P>
         <P>
-          There is also a hold back setting, <B>60%</B> by default. Once you are busy the jar
-          fills in minutes, and without this a card advertised for a week would be claimed in the
-          first half hour, leaving six days of dead banner. The hold back keeps it alive for most
-          of the period.
+          Whether you choose the card or the machine does, exactly <B>one copy</B> is set aside.
+          If you hold seven of that card, the other six can still be won as ordinary pulls.
+        </P>
+        <P>
+          The hold back setting, <B>60%</B> by default, is a simple time gate: the card cannot be
+          won until that share of the period has elapsed, whatever the jar holds. Once you are
+          busy the jar fills in minutes, and without this a card advertised for a week would be
+          claimed in the first half hour leaving six days of dead banner.
         </P>
         <P>
           Players are never told this number and there is no announced drop time. A published
@@ -247,8 +320,8 @@ const TOPICS: Topic[] = [
           into a single hour.
         </P>
         <P>
-          If nobody wins it before the period runs out, the run simply ends and automatic
-          selection takes over again. Nothing is stranded, and the jar carries forward.
+          If nobody wins it before the period runs out, the run ends and automatic selection
+          takes over again. The jar carries forward.
         </P>
       </>
     ),
@@ -265,13 +338,18 @@ const TOPICS: Topic[] = [
         </P>
         <P>
           This is worth protecting. If the numbers were visible, somebody could work out exactly
-          when a card becomes winnable and play only at that moment, which would hand your best
-          stock to whoever reads the fastest.
+          when a card becomes winnable and play only then, handing your best stock to whoever
+          reads the fastest.
+        </P>
+        <P>
+          Hiding numbers is not the same as preventing timing. Nothing stops a player noticing
+          that Friday evening is busy, and because the pool is shared and drops the moment a good
+          card goes out, the first person to click after a rush has the best odds. There is no
+          rate limiting or bot protection yet, so a determined script would have an advantage.
         </P>
         <P>
           A progress bar is available if you want the drama of watching it fill, but it is{" "}
-          <B>off by default</B>. Left off, players simply see a prize worth playing for and no
-          clock to game.
+          <B>off by default</B>.
         </P>
       </>
     ),
@@ -301,30 +379,54 @@ const TOPICS: Topic[] = [
     ),
   },
   {
+    id: "credits",
+    q: "Naming and pricing what a play costs",
+    body: (
+      <>
+        <P>
+          Credits are yours to name. Call them gems, rips, tokens or anything else, give them
+          your own icon, and the player interface follows throughout. Nobody sees the word credit
+          unless you use it.
+        </P>
+        <P>
+          Bundles are fully editable. Change what each costs, how many it grants, add as many as
+          you like, and put a ribbon on the one you want people to choose. Prices are read from
+          here by the server on every purchase, so a bundle you delete stops being buyable
+          immediately.
+        </P>
+        <P>
+          Changing prices moves your cheapest per spin figure, and that figure is what the
+          release matrix compares payouts against. Lower it and every other limit tightens. Check
+          the Release matrix page after any price change.
+        </P>
+      </>
+    ),
+  },
+  {
     id: "machines",
     q: "Machines, branding and how the reveal looks",
     body: (
       <>
         <P>
-          Each machine is its own room with its own page, its own chase card and its own results.
-          Add as many as you like. Every one has a display name, a tagline and the game it draws
+          Each machine is its own room with its own page, its own chase card and its own jar. Add
+          as many as you like. Every one has a display name, a tagline and the game it draws
           from.
         </P>
         <P>
-          <B>Branding</B> swaps the artwork players click, so a machine can carry your own
-          cabinet image rather than the default. <B>Colour scheme</B> sets the accent and surface
-          colours used across popups and buttons.
-        </P>
-        <P>
-          <B>Reveal</B> controls how many cards come out of a single pull, from one up to ten,
-          and which animation plays first. With more than one card the player steps through them
-          in a carousel, one at a time, with the details changing alongside.
+          <B>Branding</B> swaps the artwork players click. <B>Colour scheme</B> sets the accent
+          and surface colours used across popups and buttons.
         </P>
         <P>
           <B>TCG pools</B> chooses which games a machine can draw from. Enable several and each
           gets its own machine by default. Turn on Mixed Variety instead and a single machine
-          pulls across all of them, either one card from each enabled game or a free mix from the
-          combined pool, whichever you pick.
+          pulls across all of them, either one card from each enabled game or a free mix.
+        </P>
+        <P>
+          <B>Reveal</B> has a cards per pull setting from one to ten. Be aware that this is not
+          yet connected to play: every spin currently returns exactly one card whatever the
+          setting says. It is listed here rather than hidden because the economy above is written
+          per card, and handing out ten cards for one credit would multiply payout tenfold
+          against unchanged revenue. Leave it at one until the pricing side is built.
         </P>
       </>
     ),
@@ -336,9 +438,9 @@ const TOPICS: Topic[] = [
       <>
         <P>
           Every dial is adjustable, but any combination that pays out more than it takes in is
-          refused rather than saved. The check runs against your real stock, and it tests the
-          busiest case rather than a quiet one, because a setting that looks fine on a slow
-          morning can be ruinous once the pool fills.
+          refused rather than saved. The check runs against your real stock and tests the busiest
+          case rather than a quiet one, because a setting that looks fine on a slow morning can
+          be ruinous once the pool fills.
         </P>
         <P>
           When something is refused, the message names the setting, explains the consequence in
@@ -347,8 +449,7 @@ const TOPICS: Topic[] = [
         </P>
         <P>
           When it passes, the panel above the matrix controls shows what you are expected to take
-          and pay out per spin, your margin, and anything worth restocking. Green there means the
-          configuration you are running is one that makes money.
+          and pay out per spin, your margin, and anything worth restocking.
         </P>
       </>
     ),
@@ -366,11 +467,13 @@ const TOPICS: Topic[] = [
           Cards collect in the player&apos;s vault rather than shipping one at a time. They
           travel in groups of <B>20</B> for a flat <B>$6.95</B>, so somebody who keeps playing
           does not keep paying postage. Card 21 starts a second group and a second charge.
+          Delivery is 5 to 7 business days once a group is sent.
         </P>
         <P>
-          The player decides when to send a group, which is why the vault is worth watching: it
-          rewards them for playing on rather than stopping after one pull. Delivery is 5 to 7
-          business days once a group is sent.
+          The player decides when to send a group, and there is currently no deadline. A card can
+          sit in a vault indefinitely while its copy stays reserved in Shopify and physically on
+          your shelf. Until a send by date exists, watch the vault totals on busy weeks and
+          expect to chase players who stop returning.
         </P>
       </>
     ),
@@ -416,8 +519,9 @@ export default function GuidePanel() {
       </div>
 
       <p className="mt-4 text-[12.5px] leading-relaxed text-ink-faint">
-        Change a default and this page keeps describing the shipped value, so check the relevant
-        section for what you are actually running.
+        Figures quoted are the shipped defaults. If you have changed a setting, the page it
+        lives on shows what you are actually running. Anything described above as not yet
+        connected is listed so you know not to rely on it.
       </p>
     </Panel>
   );

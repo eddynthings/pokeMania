@@ -3,7 +3,8 @@
 import { Storefront, Package, UserCircle, ArrowLeft } from "@phosphor-icons/react";
 import { useGame } from "@/lib/store";
 import { shippingCost, fmtUsd } from "@/lib/shipping";
-import { PokeBall, CreditToken } from "./Icons";
+import { PokeBall } from "./Icons";
+import { CurrencyIcon, useCurrency } from "./CurrencyContext";
 import { Button, Chip, ChipButton } from "./ui";
 
 export default function TopBar({
@@ -16,6 +17,7 @@ export default function TopBar({
   onBuyCredits: () => void;
 }) {
   const { state } = useGame();
+  const { currency } = useCurrency();
   const pending = state.vault.length;
   const onAccount = view === "account";
 
@@ -35,10 +37,12 @@ export default function TopBar({
         </span>
       </div>
 
-      <Chip tone="accent" title="One credit buys one spin">
-        <CreditToken />
+      <Chip tone="accent" title={`One ${currency.singular} buys one spin`}>
+        <CurrencyIcon />
         <strong className="font-extrabold tabular-nums text-accent-deep">{state.credits}</strong>
-        <span className="hidden sm:inline">credit{state.credits === 1 ? "" : "s"}</span>
+        <span className="hidden sm:inline">
+          {state.credits === 1 ? currency.singular : currency.plural}
+        </span>
       </Chip>
 
       {pending > 0 && (
@@ -55,7 +59,7 @@ export default function TopBar({
 
       <Button variant="primary" onClick={onBuyCredits}>
         <Storefront size={17} weight="duotone" />
-        <span className="hidden sm:inline">Buy credits</span>
+        <span className="hidden sm:inline">Buy {currency.plural}</span>
       </Button>
       <Button onClick={() => onNavigate(onAccount ? "arcade" : "account")}>
         {onAccount ? <ArrowLeft size={17} weight="bold" /> : <UserCircle size={17} weight="duotone" />}

@@ -2,7 +2,7 @@
 
 
 import type { Machine } from "@/lib/machines";
-import { CreditToken } from "./Icons";
+import { CurrencyIcon, useCurrency } from "./CurrencyContext";
 import { cx } from "./ui";
 
 export default function MachineSprite({
@@ -15,6 +15,7 @@ export default function MachineSprite({
   depth: number;
   onSelect: (m: Machine) => void;
 }) {
+  const { currency } = useCurrency();
 
   return (
     <button
@@ -82,8 +83,8 @@ export default function MachineSprite({
         </span>
 
         <span className="flex items-center justify-center gap-1.5 whitespace-nowrap border-t border-hair pt-2.5 text-[11.5px] font-bold text-accent-deep">
-          <CreditToken size={14} />
-          {machine.costCredits} credit · always a card
+          <CurrencyIcon size={14} />
+          {machine.costCredits} {machine.costCredits === 1 ? currency.singular : currency.plural} · always a card
         </span>
       </span>
     </button>

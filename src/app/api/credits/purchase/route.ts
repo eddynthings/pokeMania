@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { packById } from "@/lib/packs";
+import { readSettings } from "@/app/api/settings/store";
 import { grantCredits } from "@/lib/credits/ledger";
 
 export const runtime = "nodejs";
@@ -15,7 +15,9 @@ export const dynamic = "force-dynamic";
 export async function POST(req: NextRequest) {
   try {
     const { packId, userId } = (await req.json()) ?? {};
-    const pack = packById(packId);
+    // Price is taken from saved settings, never from the request body.
+    const settings = await readSettings();
+    const pack = settings.packs.find((p) => p.id === packId);
     if (!pack) {
       return NextResponse.json({ error: `unknown pack ${packId}` }, { status: 400 });
     }

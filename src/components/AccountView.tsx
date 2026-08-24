@@ -4,7 +4,8 @@ import { useState } from "react";
 import { Package, ArrowLeft, CheckCircle, Tray, ClockCounterClockwise } from "@phosphor-icons/react";
 import { useGame } from "@/lib/store";
 import { TIER_COLOR } from "@/lib/tiers";
-import { PokeBall, CreditToken } from "./Icons";
+import { PokeBall } from "./Icons";
+import { CurrencyIcon } from "./CurrencyContext";
 import { Button, EmptyState, Panel, SummaryRow, cx } from "./ui";
 import {
   CARDS_PER_GROUP,
@@ -217,7 +218,7 @@ export default function AccountView({ onBack }: { onBack: () => void }) {
                           l.credits > 0 ? "text-good" : "text-accent-deep"
                         )}
                       >
-                        <CreditToken size={12} />
+                        <CurrencyIcon size={12} />
                         {l.credits > 0 ? "+" : ""}
                         {l.credits}
                       </div>

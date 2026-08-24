@@ -86,11 +86,49 @@ export interface PoolSettings {
   mixedDrawMode: MixedDrawMode;
 }
 
+/**
+ * What a play costs and what you call it.
+ *
+ * The name is cosmetic, the packs are not: the server prices a purchase from
+ * this list, never from the request body, so these figures are the ones the
+ * whole economy is measured against.
+ */
+export interface CurrencySettings {
+  /** "credit", "gem", "rip". Shown throughout the player UI. */
+  singular: string;
+  plural: string;
+  /** Icon shown beside a balance. Empty falls back to the built in coin. */
+  iconUrl: string;
+}
+
+export interface CreditPackSetting {
+  id: string;
+  label: string;
+  priceUsd: number;
+  credits: number;
+  /** Optional ribbon, for example "Best value". */
+  badge: string;
+}
+
+export const DEFAULT_CURRENCY: CurrencySettings = {
+  singular: "credit",
+  plural: "credits",
+  iconUrl: "",
+};
+
+export const DEFAULT_PACKS: CreditPackSetting[] = [
+  { id: "starter", label: "Single Rip", priceUsd: 4.99, credits: 1, badge: "" },
+  { id: "double", label: "Double Rip", priceUsd: 8.99, credits: 2, badge: "Popular" },
+  { id: "bulk", label: "Five Pack", priceUsd: 19.98, credits: 5, badge: "Best value" },
+];
+
 export interface AppSettings {
   machines: MachineSetting[];
   colours: ColourScheme;
   reveal: RevealSettings;
   pools: PoolSettings;
+  currency: CurrencySettings;
+  packs: CreditPackSetting[];
 }
 
 export interface SettingsPatch {
@@ -98,6 +136,46 @@ export interface SettingsPatch {
   colours?: Partial<ColourScheme>;
   reveal?: Partial<RevealSettings>;
   pools?: Partial<PoolSettings>;
+  currency?: Partial<CurrencySettings>;
+  packs?: CreditPackSetting[];
+}
+
+const packSlug = (v: unknown, fallback: string) => {
+  const out = String(v ?? "").trim().toLowerCase().replace(/[^a-z0-9-]+/g, "-").replace(/^-|-$/g, "");
+  return out || fallback;
+};
+
+export function normaliseCurrency(input: unknown, base = DEFAULT_CURRENCY): CurrencySettings {
+  const o = (input ?? {}) as Partial<CurrencySettings>;
+  const singular = String(o.singular ?? base.singular).trim().slice(0, 24) || base.singular;
+  const plural = String(o.plural ?? base.plural).trim().slice(0, 24) || `${singular}s`;
+  return { singular, plural, iconUrl: String(o.iconUrl ?? base.iconUrl).trim().slice(0, 500) };
+}
+
+/**
+ * Packs are money. A pack that grants credits for nothing, or grants none at
+ * all, would break revenue recognition, so both are clamped rather than saved.
+ */
+export function normalisePacks(input: unknown, base = DEFAULT_PACKS): CreditPackSetting[] {
+  if (!Array.isArray(input)) return base.map((p) => ({ ...p }));
+  const seen = new Set<string>();
+  const out: CreditPackSetting[] = [];
+  for (const [i, raw] of input.entries()) {
+    const o = (raw ?? {}) as Partial<CreditPackSetting>;
+    let id = packSlug(o.id, `pack-${i + 1}`);
+    while (seen.has(id)) id = `${id}-${out.length + 1}`;
+    seen.add(id);
+    const price = Number(o.priceUsd);
+    const credits = Math.round(Number(o.credits));
+    out.push({
+      id,
+      label: String(o.label ?? "").trim().slice(0, 48) || `Pack ${i + 1}`,
+      priceUsd: Number.isFinite(price) && price > 0 ? Math.round(price * 100) / 100 : 0.01,
+      credits: Number.isFinite(credits) && credits > 0 ? Math.min(9999, credits) : 1,
+      badge: String(o.badge ?? "").trim().slice(0, 24),
+    });
+  }
+  return out.length ? out : base.map((p) => ({ ...p }));
 }
 
 /** Seeded from the hardcoded cabinets so a fresh install already has content. */
@@ -117,6 +195,8 @@ export function defaultSettings(): AppSettings {
       mixedVariety: false,
       mixedDrawMode: "one-from-each",
     },
+    currency: { ...DEFAULT_CURRENCY },
+    packs: DEFAULT_PACKS.map((p) => ({ ...p })),
   };
 }
 
@@ -149,7 +229,8 @@ export function normalise(input: unknown, base: AppSettings = defaultSettings())
     ? machinesRaw.filter(isRecord).map((m, i) => {
         const name = str(m.name, `Machine ${i + 1}`);
         const poolValue = typeof m.pool === "string" && POOL_IDS.has(m.pool) ? m.pool : "pokemon";
-        return {
+        const o = (input ?? {}) as Partial<AppSettings>;
+  return {
           id: str(m.id, slug(name, i)),
           name,
           tagline: typeof m.tagline === "string" ? m.tagline : "",
@@ -196,7 +277,14 @@ export function normalise(input: unknown, base: AppSettings = defaultSettings())
     mixedDrawMode: drawMode,
   };
 
-  return { machines, colours, reveal, pools };
+  return {
+    machines,
+    colours,
+    reveal,
+    pools,
+    currency: normaliseCurrency((input as Partial<AppSettings> | null)?.currency, base.currency),
+    packs: normalisePacks((input as Partial<AppSettings> | null)?.packs, base.packs),
+  };
 }
 
 /** Section level merge: only the sections present in the patch are replaced. */
@@ -206,6 +294,8 @@ export function mergePatch(current: AppSettings, patch: SettingsPatch): AppSetti
     colours: { ...current.colours, ...(patch.colours ?? {}) },
     reveal: { ...current.reveal, ...(patch.reveal ?? {}) },
     pools: { ...current.pools, ...(patch.pools ?? {}) },
+    currency: { ...current.currency, ...(patch.currency ?? {}) },
+    packs: patch.packs ?? current.packs,
   };
   return normalise(merged, current);
 }

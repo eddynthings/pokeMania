@@ -9,6 +9,7 @@ import SpinStage from "@/components/SpinStage";
 import RevealCard from "@/components/RevealCard";
 import AccountView from "@/components/AccountView";
 import ChaseBanner from "@/components/ChaseBanner";
+import { useCurrency } from "@/components/CurrencyContext";
 import { Button, EmptyState, Panel } from "@/components/ui";
 import { machineById } from "@/lib/machines";
 import { useGame, type CreditPack } from "@/lib/store";
@@ -45,6 +46,7 @@ function toWon(card: InventoryCard, machineId: string): WonCard {
 export default function MachineRoom({ machineId }: { machineId: string }) {
   const machine = machineById(machineId);
   const { state, dispatch } = useGame();
+  const { currency } = useCurrency();
   const [view, setView] = useState<View>("room");
   const [modal, setModal] = useState<Modal>(null);
   const [won, setWon] = useState<WonCard | null>(null);
@@ -179,7 +181,7 @@ export default function MachineRoom({ machineId }: { machineId: string }) {
               </Button>
 
               <p className="mt-2.5 text-center text-[12.5px] text-white/55">
-                {machine.costCredits} credit · you always get a card
+                {machine.costCredits} {machine.costCredits === 1 ? currency.singular : currency.plural} · you always get a card
               </p>
 
               <Button
@@ -188,7 +190,7 @@ export default function MachineRoom({ machineId }: { machineId: string }) {
                 className="mt-4"
                 onClick={() => setModal({ type: "credits", reason: "browse" })}
               >
-                Buy credits
+                Buy {currency.plural}
               </Button>
 
               <p className="mt-4 flex items-start gap-2 text-[12px] leading-relaxed text-white/45">

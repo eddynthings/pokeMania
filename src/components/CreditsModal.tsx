@@ -2,7 +2,8 @@
 
 import { useState } from "react";
 import { Warning, CheckCircle } from "@phosphor-icons/react";
-import { CREDIT_PACKS, type CreditPack } from "@/lib/store";
+import type { CreditPack } from "@/lib/store";
+import { CurrencyIcon, useCurrency } from "./CurrencyContext";
 import { fmtUsd } from "@/lib/shipping";
 import { Button, cx } from "./ui";
 
@@ -17,7 +18,8 @@ export default function CreditsModal({
   onCheckout: (pack: CreditPack) => void;
 }) {
   const [selected, setSelected] = useState<string | null>(null);
-  const pack = CREDIT_PACKS.find((p) => p.id === selected) ?? null;
+  const { currency, packs } = useCurrency();
+  const pack = packs.find((p) => p.id === selected) ?? null;
 
   return (
     <div
@@ -34,20 +36,20 @@ export default function CreditsModal({
         {reason === "empty" && (
           <div className="mb-4.5 flex items-start gap-3 rounded-2xl border border-accent-line bg-accent-wash px-4 py-3.5 text-[13.5px] font-semibold leading-snug text-accent-deep">
             <Warning size={19} weight="fill" className="mt-px shrink-0" />
-            <span>You have no credits left. Top up to keep the machines running.</span>
+            <span>You have no {currency.plural} left. Top up to keep the machines running.</span>
           </div>
         )}
 
         <h2 id="credits-title" className="mb-1.5 text-2xl font-extrabold tracking-tight">
-          {reason === "empty" ? "Out of credits" : "Buy credits"}
+          {reason === "empty" ? `Out of ${currency.plural}` : `Buy ${currency.plural}`}
         </h2>
         <p className="mb-5.5 text-[14.5px] leading-relaxed text-ink-soft">
-          One credit buys one spin, and every spin returns a real card from store
-          stock. The rarity is the part you are gambling on.
+          One {currency.singular} buys one spin, and every spin returns a real card from
+          store stock. The rarity is the part you are gambling on.
         </p>
 
         <div className="grid gap-2.5">
-          {CREDIT_PACKS.map((p) => {
+          {packs.map((p) => {
             const on = selected === p.id;
             return (
               <button
@@ -69,7 +71,7 @@ export default function CreditsModal({
                 <span className="min-w-0 flex-1">
                   <span className="block text-[14.5px] font-bold">{p.label}</span>
                   <span className="mt-0.5 block text-[12.5px] text-ink-faint">
-                    {p.credits} credit{p.credits > 1 ? "s" : ""} ·{" "}
+                    {p.credits} {p.credits === 1 ? currency.singular : currency.plural} ·{" "}
                     {fmtUsd(p.priceUsd / p.credits)} a spin
                   </span>
                 </span>
