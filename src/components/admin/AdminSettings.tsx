@@ -18,6 +18,7 @@ import MachinesPanel from "./MachinesPanel";
 import MatrixPanel from "./MatrixPanel";
 import BlacklistPanel from "./BlacklistPanel";
 import ChasePanel from "./ChasePanel";
+import GuidePanel from "./GuidePanel";
 import Recommendations from "./Recommendations";
 import PoolsPanel from "./PoolsPanel";
 import RevealPanel from "./RevealPanel";
@@ -179,6 +180,8 @@ export default function AdminSettings() {
 
   const panel = () => {
     switch (active) {
+      case "guide":
+        return <GuidePanel />;
       case "machines":
         return (
           <MachinesPanel

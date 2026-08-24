@@ -2,6 +2,7 @@
 
 import type { Icon } from "@phosphor-icons/react";
 import {
+  BookOpen,
   Crown,
   Gauge,
   Image as ImageIcon,
@@ -14,6 +15,7 @@ import {
 import { cx } from "@/components/ui";
 
 export type SectionId =
+  | "guide"
   | "machines"
   | "branding"
   | "colours"
@@ -31,6 +33,7 @@ export interface SectionDef {
 }
 
 export const SECTIONS: SectionDef[] = [
+  { id: "guide", label: "How it works", blurb: "Plain English guide", Icon: BookOpen },
   { id: "machines", label: "Machines", blurb: "Cabinets and pools", Icon: Storefront },
   { id: "branding", label: "Branding", blurb: "Artwork players click", Icon: ImageIcon },
   { id: "colours", label: "Colour scheme", blurb: "Popups and buttons", Icon: Palette },
